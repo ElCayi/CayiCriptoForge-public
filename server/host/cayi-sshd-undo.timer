@@ -1,0 +1,12 @@
+# setup.sh lo activa antes de tocar sshd, y solo lo quita una conexión nueva. Es una unidad en disco y
+# no un systemd-run, que se pierde al reiniciar: quien se queda fuera reinicia desde el panel, y ahí
+# es cuando más falta hace. Tras un arranque vuelve a contar 5 minutos.
+[Unit]
+Description=Five minutes to confirm an sshd change from a new connection (CayiCriptoForge)
+
+[Timer]
+OnActiveSec=5min
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

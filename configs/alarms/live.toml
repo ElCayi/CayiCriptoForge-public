@@ -1,0 +1,24 @@
+# Las alarmas activas en vivo (docs/alarmas.md, "En vivo"). TODAVÍA NO HAY VIVO: ninguna está
+# activa. Para activar una, quita el "#" de sus tres líneas; para quitarla, vuelve a ponerlo.
+#
+# config: su TOML, relativo a esta carpeta. Aquí no va nada de lo que decide dónde suena (eso
+# está en su config y en su alarm_sha256), así que el id del Lab y el del vivo son el mismo.
+# once: true para que suene una sola vez y se apague hasta reactivarla (por defecto, false:
+# cada vez). Los avisos siguientes se siguen apuntando, silenciados.
+# Solo velas de Hyperliquid: el vivo no pide nada a Binance.
+
+# [[alarm]]
+# config = "btc-46500.toml"
+# once = false
+
+# [[alarm]]
+# config = "btc-100k.toml"
+# once = true
+
+# [[alarm]]
+# config = "btc-failed-break.toml"
+# once = false
+
+# [[alarm]]
+# config = "btc-percent-b.toml"
+# once = false

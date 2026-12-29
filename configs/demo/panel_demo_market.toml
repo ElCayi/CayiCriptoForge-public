@@ -1,0 +1,24 @@
+# panel-demo, familia de demostración que nunca se congela (docs/backtest.md, "Familias de
+# demostración"): la misma caída del 2024-12-05, pero un grid de 3 niveles a 40x cuya única compra
+# se llena a las 22:27 y se liquida a mercado en ese mismo minuto. Forfeit 0: la línea del forfeit
+# no sale (Fz-0-a). Se lanza una vez: si saliera backstop, se queda así (Pd-3-a).
+name = "panel-demo-market"
+family = "panel-demo"
+
+[data]
+instrument = "BTCUSDT-PERP.BINANCE"
+bar = "1m"
+execution_bar = "1m"
+start = "2024-12-05T22:20:00Z"
+end = "2024-12-06T00:00:00Z"
+
+[account]
+capital = 1000.0
+leverage = 40.0
+margin_mode = "isolated"
+
+[strategy]
+path = "cayiforge.strategies.grid_neutral:GridNeutral"
+# Compra en 97 868: el mínimo de las 22:27 (96 441,5) cae entre el precio de liquidación a
+# mercado (≈ 96 644) y el de la backstop (≈ 96 238), a un 0,21 % de cada uno.
+params = { lower = 97868.0, upper = 99268.0, levels = 3, stop_k = 2.0 }

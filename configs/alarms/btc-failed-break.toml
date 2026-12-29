@@ -1,0 +1,14 @@
+# Ejemplo: el doble check a 100k, en velas de 15m de Hyperliquid (docs/alarmas.md). Avisa cuando
+# el precio pasa 100k y vuelve a cerrar del lado de partida, en esa vela o en las 5 siguientes.
+# Mejor en 15m o 4h: en 1m suena con roces de unos dólares.
+name = "btc-failed-break"
+
+[data]
+instrument = "BTC-USD-PERP.HYPERLIQUID"
+bar = "15m"
+
+[alarm]
+path = "cayiforge.alarms.price:PriceLevel"
+# failed_break_up: pasó por encima y volvió a cerrar debajo; failed_break_down, al revés.
+# within: velas para la vuelta tras la ida (5 por defecto; de 0 a 4996).
+params = { level = 100000.0, mode = "failed_break", within = 5 }

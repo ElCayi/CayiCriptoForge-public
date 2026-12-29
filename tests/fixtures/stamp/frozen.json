@@ -1,0 +1,7 @@
+{
+  "name": "stamp-fixture",
+  "family": {
+    "name": "test"
+  },
+  "about": "Muestra para los tests del sello RFC 3161: DigiCert y Sectigo sellaron su sha256 a mano, el 2026-11-13."
+}

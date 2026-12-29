@@ -1,0 +1,7 @@
+# Las huellas de los servidores del proyecto (ssh/config, HostKeyAlias). Un servidor sin su línea
+# aquí no se acepta. La línea sale de la consola del panel del proveedor, nunca de la propia
+# conexión (ni de ssh-keyscan), que es lo que hay que comprobar.
+#
+# En esta copia pública la llave es inventada: no es de ningún servidor.
+north ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC
+south-cayi ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC

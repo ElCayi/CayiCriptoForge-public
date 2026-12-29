@@ -1,0 +1,54 @@
+# Graba las velas de BTC de la API pública de Hyperliquid (docs/servidor.md). Lo lanza
+# hl-recorder.timer; a mano: systemctl start hl-recorder.service (espera a que acabe).
+[Unit]
+Description=Hyperliquid BTC candle recorder (CayiCriptoForge)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Usuario de sistema propio, sin shell ni home. No DynamicUser: su StateDirectory iría bajo
+# /var/lib/private (0700) y ops no podría leer lo grabado.
+User=hl-recorder
+Group=hl-recorder
+ExecStart=/usr/bin/python3 -I /opt/hl-recorder/current/hl_recorder.py
+# La URL del check de Healthchecks.io (HL_RECORDER_HEALTHCHECK_URL=…). La lee systemd, como root,
+# antes de arrancar: puede ser root:root 0600. Con el "-", si no existe se graba igual, sin aviso.
+EnvironmentFile=-/etc/hl-recorder/healthcheck.env
+# /var/lib/hl-recorder, de hl-recorder y legible por todos (ops lo trae al PC): son velas
+# públicas de mercado, nada secreto.
+StateDirectory=hl-recorder
+StateDirectoryMode=0755
+UMask=0022
+# Respaldo: hl_recorder.py se da por vencido antes (DEADLINE_S).
+TimeoutStartSec=20min
+Nice=10
+MemoryMax=256M
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+# Solo IPv4 e IPv6 para la API; AF_UNIX, por si la resolución de nombres pasa por un socket local.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+PrivateUsers=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources

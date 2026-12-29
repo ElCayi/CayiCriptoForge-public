@@ -1,0 +1,13 @@
+# Cada 4 horas. La ventana de 1m de la API es de unos 3,5 días: caben unas 20 ejecuciones
+# fallidas seguidas antes de perder nada. Persistent: si el servidor estaba apagado a la hora,
+# se ejecuta al arrancar.
+[Unit]
+Description=Record Hyperliquid BTC candles every 4 hours
+
+[Timer]
+OnCalendar=*-*-* 00/4:17:00
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

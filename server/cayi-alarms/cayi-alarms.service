@@ -1,0 +1,86 @@
+# Un ciclo del vivo de las alarmas: lee las velas que dejó cayi-alarms-fetch.service en seen/,
+# repite cada alarma de configs/current/live.toml y deja los sobres en outbox/alarms/, que lleva a
+# Telegram cayi-notify.service (docs/alarmas.md, "En vivo"; docs/servidor.md, "Las alarmas"). Lo
+# lanza cayi-alarms.timer cada minuto; a mano: systemctl start cayi-alarms.service (pide las velas
+# antes y espera a que acabe).
+[Unit]
+Description=Live alarms: one cycle over the fetched candles (CayiCriptoForge)
+Requires=cayi-alarms-fetch.service
+After=cayi-alarms-fetch.service
+
+[Service]
+Type=oneshot
+User=cayi-alarms
+Group=cayi-alarms
+Environment=PYTHONDONTWRITEBYTECODE=1
+# --manifest: se niega si lo instalado no es exactamente lo de uv.lock y la rueda del commit.
+ExecStart=/opt/cayi-alarms/current/venv/bin/python -I -m cayiforge.alarms live \
+  --state /var/lib/cayi-alarms --config /opt/cayi-alarms/configs/current/live.toml \
+  --manifest /opt/cayi-alarms/current/manifest.txt
+# Cuándo empezó y cómo acabó (también si muere): una instalación sabe así que el ciclo que mide
+# empezó después de conmutar; y la siguiente pasada de fetch.sh hace el ping con ello.
+ExecStartPre=/opt/cayi-alarms/current/record-cycle.sh --start /var/lib/cayi-alarms
+ExecStopPost=/opt/cayi-alarms/current/record-cycle.sh /var/lib/cayi-alarms
+# Escribe en live/ y en outbox/alarms/, que son suyas; la raíz y outbox/ son de root, seen/ es de
+# fetch.sh (solo la lee) y state/, del repartidor (ni la ve). La raíz entera, y no esas dos, a
+# propósito: cada ReadWritePaths= es un montaje, y el vivo enlaza los sobres de live/tmp/ a
+# outbox/alarms/; entre dos montajes, link() falla con EXDEV y no saldría ningún aviso.
+ReadWritePaths=/var/lib/cayi-alarms
+ReadOnlyPaths=/var/lib/cayi-alarms/seen
+InaccessiblePaths=/var/lib/cayi-alarms/state
+UMask=0027
+# Un ciclo normal acaba en segundos; si uno se cuelga, systemd no lanza el siguiente encima.
+TimeoutStartSec=5min
+CPUWeight=50
+IOWeight=50
+# Techos para un servidor pequeño, compartido con todo lo demás: el RSS de un ciclo, medido, es de
+# 330-350 MiB, y su pico con la caché de las bibliotecas llegaba a ~450 MiB; así un ciclo normal
+# no toca MemoryHigh. El pico de cada instalación lo apunta install.sh, que no activa el timer si
+# el ciclo llega a MemoryMax (docs/servidor.md, "Las alarmas").
+MemoryHigh=768M
+MemoryMax=1G
+# Los techos son de RAM: con un swapfile en el servidor, sin esto el servicio seguiría en swap
+# en vez de toparse con MemoryMax (docs/servidor.md, puesta a punto).
+MemorySwapMax=0
+TasksMax=32
+
+# Sin red: un paquete de PyPI comprometido no puede sacar nada (docs/alarmas.md, "En vivo").
+# PrivateNetwork= corta internet, pero no los sockets unix con ruta del host: por el D-Bus o por
+# systemd-resolved se podrían sacar datos por DNS. Por eso no puede crear ningún socket
+# (RestrictAddressFamilies=none; ni el ciclo ni record-cycle.sh crean ninguno, visto con strace), ni
+# ve esos dos, ni tiene io_uring, que se salta esa restricción (systemd.exec(5)). El journal le
+# llega por un descriptor ya abierto, y el flock es de un archivo. Lo comprueba jails.sh.
+PrivateNetwork=yes
+IPAddressDeny=any
+RestrictAddressFamilies=none
+InaccessiblePaths=-/run/dbus -/run/systemd/resolve
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+PrivateUsers=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallFilter=~io_uring_setup io_uring_enter io_uring_register
+# OpenBLAS (el de numpy) pide con mbind() dónde poner sus búferes al cargar; sin él, SIGSYS
+# (medido en el contenedor). Solo da una preferencia de memoria NUMA: no abre nada.
+SystemCallFilter=mbind

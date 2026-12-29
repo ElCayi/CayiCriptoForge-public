@@ -1,0 +1,52 @@
+# Los servidores del proyecto, para `ssh -F ssh/config <alias>` desde la raíz del repo. Lo usan
+# scripts/deploy-alarms.sh y scripts/deploy-hl-recorder.sh (scripts/project-ssh.sh), y vale igual
+# dentro del sandbox, donde no hay ~/.ssh. En ssh manda el primer valor que aparece: por eso lo de
+# aquí va antes que el ~/.ssh/config de cada uno, que se incluye al final (docs/servidor.md,
+# "Entrar por ssh").
+#
+# En esta copia pública las IP son de documentación (RFC 5737): no llevan a ningún sitio. Un servidor sin su huella en ssh/known_hosts no
+# vale: los scripts se niegan antes de conectar.
+
+Host *
+  # Solo se entra en un servidor cuya huella está en el known_hosts de este repo: ni se pregunta,
+  # ni se aprende una nueva, ni vale otro archivo.
+  StrictHostKeyChecking yes
+  UserKnownHostsFile ssh/known_hosts
+  GlobalKnownHostsFile /dev/null
+  KnownHostsCommand none
+  VerifyHostKeyDNS no
+  UpdateHostKeys no
+  # Una conexión por orden, que no deja nada abierto ni le presta nada al servidor: ni el agente de
+  # llaves, ni la pantalla, ni un túnel.
+  ControlMaster no
+  ControlPath none
+  ForwardAgent no
+  ForwardX11 no
+  ClearAllForwardings yes
+  PermitLocalCommand no
+  # Un servidor que deja de contestar no deja la orden esperando: se corta al minuto. Una orden
+  # larga y callada (un ciclo de prueba) sigue: contesta sshd, no ella.
+  ServerAliveInterval 15
+  ServerAliveCountMax 4
+
+Host north north-root
+  HostName 192.0.2.10
+  HostKeyAlias north
+Host north
+  User ops
+Host north-root
+  User root
+
+# El de los grabadores, hasta mudarlos a north (docs/caducidades.md).
+Host south-cayi south-cayi-root
+  HostName 192.0.2.11
+  HostKeyAlias south-cayi
+Host south-cayi
+  User ops
+Host south-cayi-root
+  User root
+
+# La llave (IdentityFile) la pone cada uno en el suyo, en el alias de cada servidor; en el sandbox
+# no hay ninguno y la firma la pide el agente. Si el archivo no está, ssh sigue.
+Host *
+  Include ~/.ssh/config

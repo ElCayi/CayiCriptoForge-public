@@ -1,0 +1,3 @@
+# Lo sellado son los bytes: un clon con core.autocrlf no debe cambiarlos.
+configs/frozen/*.json -text
+tests/fixtures/stamp/frozen.json -text

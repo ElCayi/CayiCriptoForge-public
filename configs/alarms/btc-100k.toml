@@ -1,0 +1,17 @@
+# Ejemplo: avisa cuando BTC llega a 100k en Hyperliquid, en velas de 1m (docs/alarmas.md).
+name = "btc-100k"   # igual que el nombre del archivo
+urgent = false      # lo urgente se repetirá en vivo; no cambia dónde suena
+
+[data]
+instrument = "BTC-USD-PERP.HYPERLIQUID"
+bar = "1m"
+
+[alarm]
+path = "cayiforge.alarms.price:PriceLevel"
+# mode = "touch" (por defecto: la mecha basta), "close" (cierra al otro lado) o "failed_break"
+# (el doble check: lo pasa y vuelve; btc-failed-break.toml).
+# side = "both" (por defecto), "above" (solo subiendo) o "below" (solo bajando).
+params = { level = 100000.0 }
+# "cross" (por defecto): un aviso al llegar al nivel. "while": uno en cada vela que cierra a su
+# lado; entonces `side` ("above" o "below") es obligatorio y `mode` no se admite.
+trigger = "cross"

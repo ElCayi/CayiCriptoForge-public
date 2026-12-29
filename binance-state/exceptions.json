@@ -1,0 +1,171 @@
+[
+  {
+    "symbol": "BTCUSDC",
+    "interval": "1d",
+    "open": "2024-10-28 00:00",
+    "difference": {
+      "volume": "+347.855"
+    },
+    "why": "al 1d le falta justo lo que le faltaba al mensual, plano de 19:59 a 21:14"
+  },
+  {
+    "symbol": "BTCUSDC",
+    "interval": "1h",
+    "open": "2024-10-28 19:00",
+    "difference": {
+      "close": "+35.80",
+      "volume": "+22.244"
+    },
+    "why": "el 1h sale del mismo 1m malo que el mensual, plano de 19:59 a 21:14 (la hora de las 20:00, entera)"
+  },
+  {
+    "symbol": "BTCUSDC",
+    "interval": "1h",
+    "open": "2024-10-28 20:00",
+    "difference": {
+      "open": "+28.00",
+      "high": "+122.90",
+      "low": "-168.90",
+      "close": "+51.60",
+      "volume": "+271.785"
+    },
+    "why": "el 1h sale del mismo 1m malo que el mensual, plano de 19:59 a 21:14 (la hora de las 20:00, entera)"
+  },
+  {
+    "symbol": "BTCUSDC",
+    "interval": "1h",
+    "open": "2024-10-28 21:00",
+    "difference": {
+      "open": "-29.30",
+      "high": "+0.10",
+      "volume": "+53.826"
+    },
+    "why": "el 1h sale del mismo 1m malo que el mensual, plano de 19:59 a 21:14 (la hora de las 20:00, entera)"
+  },
+  {
+    "symbol": "BTCUSDC",
+    "interval": "1d",
+    "open": "2025-01-14 00:00",
+    "difference": {
+      "volume": "+84.222"
+    },
+    "why": "el 1d viene cortado donde el mensual tiene minutos planos, aunque le falta menos que a él"
+  },
+  {
+    "symbol": "BTCUSDC",
+    "interval": "1h",
+    "open": "2025-01-14 13:00",
+    "difference": {
+      "volume": "+53.540"
+    },
+    "why": "el 1h viene cortado donde el mensual tiene minutos planos, aunque le falta menos que a él"
+  },
+  {
+    "symbol": "BTCUSDC",
+    "interval": "1h",
+    "open": "2025-01-14 15:00",
+    "difference": {
+      "low": "-116.50",
+      "volume": "+30.682"
+    },
+    "why": "el 1h viene cortado donde el mensual tiene minutos planos, aunque le falta menos que a él"
+  },
+  {
+    "symbol": "BTCUSDT",
+    "interval": "1h",
+    "open": "2022-07-16 05:00",
+    "difference": {
+      "close": "-7.30",
+      "volume": "+28.044"
+    },
+    "why": "el 1h de las 05:00 trae el mismo minuto cortado (05:59) que el mensual de 1m; el 1d de ese día está bien"
+  },
+  {
+    "symbol": "BTCUSDT",
+    "interval": "1d",
+    "open": "2023-08-16 00:00",
+    "difference": {
+      "volume": "+8521.476"
+    },
+    "why": "al 1d le faltan los 1,525 BTC del minuto cortado de las 15:43 y otros 8.519,951 por su cuenta"
+  },
+  {
+    "symbol": "BTCUSDT",
+    "interval": "1h",
+    "open": "2023-08-16 15:00",
+    "difference": {
+      "volume": "+1.662"
+    },
+    "why": "el 1h de las 15:00 trae el mismo minuto cortado (15:43, 1,525 BTC) y le faltan 0,137 BTC más"
+  },
+  {
+    "symbol": "BTCUSDT",
+    "interval": "1d",
+    "open": "2024-10-28 00:00",
+    "difference": {
+      "volume": "+8433.693"
+    },
+    "why": "al 1d le falta justo lo que le faltaba al mensual, plano de 19:59 a 21:14"
+  },
+  {
+    "symbol": "BTCUSDT",
+    "interval": "1h",
+    "open": "2024-10-28 19:00",
+    "difference": {
+      "close": "+39.90",
+      "volume": "+610.549"
+    },
+    "why": "el 1h sale del mismo 1m malo que el mensual, plano de 19:59 a 21:14 (la hora de las 20:00, entera)"
+  },
+  {
+    "symbol": "BTCUSDT",
+    "interval": "1h",
+    "open": "2024-10-28 20:00",
+    "difference": {
+      "open": "+39.70",
+      "high": "+125.00",
+      "low": "-177.10",
+      "close": "+56.90",
+      "volume": "+6427.855"
+    },
+    "why": "el 1h sale del mismo 1m malo que el mensual, plano de 19:59 a 21:14 (la hora de las 20:00, entera)"
+  },
+  {
+    "symbol": "BTCUSDT",
+    "interval": "1h",
+    "open": "2024-10-28 21:00",
+    "difference": {
+      "open": "-27.00",
+      "volume": "+1395.289"
+    },
+    "why": "el 1h sale del mismo 1m malo que el mensual, plano de 19:59 a 21:14 (la hora de las 20:00, entera)"
+  },
+  {
+    "symbol": "BTCUSDT",
+    "interval": "1d",
+    "open": "2025-01-14 00:00",
+    "difference": {
+      "volume": "+2596.496"
+    },
+    "why": "el 1d viene cortado donde el mensual tiene minutos planos, aunque le falta menos que a él"
+  },
+  {
+    "symbol": "BTCUSDT",
+    "interval": "1h",
+    "open": "2025-01-14 13:00",
+    "difference": {
+      "volume": "+1973.131"
+    },
+    "why": "el 1h viene cortado donde el mensual tiene minutos planos, aunque le falta menos que a él"
+  },
+  {
+    "symbol": "BTCUSDT",
+    "interval": "1h",
+    "open": "2025-01-14 15:00",
+    "difference": {
+      "low": "-109.80",
+      "volume": "+623.365"
+    },
+    "why": "el 1h de las 15:00 falla por su cuenta (el mensual está bien a esa hora): menos volumen y un mínimo más alto que sus trades"
+  }
+]

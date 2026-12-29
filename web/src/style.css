@@ -1,0 +1,3159 @@
+/* Tema oscuro. Los colores son variables que pone entry.ts desde theme.ts. `color-scheme`, para
+   que la barra de scroll de la página y los controles del navegador también sean oscuros. */
+:root {
+  color-scheme: dark;
+  /* El reparto.
+     La x común, donde empiezan el logo, el run, la primera pestaña, 1m y el texto de Run; el hueco
+     entre paneles y con los bordes de la ventana (DOCK_GAP, pageheight.ts); las esquinas de cada
+     tarjeta; lo que queda de su borde a la x común, y el aire: un solo paso, que se suma a cada
+     relleno y a cada hueco de la barra del run, las pestañas, la fila de la sección, los iconos del
+     grupo, la ficha del run y la barra de dibujo; de 2 a 4 (Cayi, 2026-12-28: "todo necesita un pelín
+     de más margen, como en binance"). */
+  --edge: 16px;
+  --dock-gap: 4px;
+  --radius: 8px;
+  --inset: calc(var(--edge) - var(--dock-gap));
+  --air: 4px;
+  /* El chip de una pestaña: su
+     alto, lo que le queda arriba y abajo en su barra (el aire, solo arriba: abajo está la fila de la
+     sección) y su relleno a los lados, sin sumarle el aire: lo que miden la ✕ (8) y sus 2 px al
+     nombre y al borde. Más ancho, a 1280 las dos pestañas de Run no caben al lado de la lista de dockview de
+     las que no caben, y esa lista, que sale al maximizar otro grupo, se queda al restaurar. */
+  --chip: 26px;
+  --chip-margin: 3px;
+  --chip-side: 12px;
+  /* La fila de controles de la sección Chart, cerca de las pestañas (Cayi, 2026-12-28: "reducir la
+     línea de arriba (Chart, Equity, Trades…) con la línea de las temporalidades"). */
+  --section-row: calc(24px + 2 * var(--air));
+}
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font:
+    13px system-ui,
+    sans-serif;
+}
+/* En el Lab, entre las tarjetas (la barra del run y los paneles) se ve el hueco. */
+body:has(.dock) {
+  background: var(--gutter);
+}
+/* La página hace scroll, como Binance: la fila de arriba de los paneles llena
+   la ventana y lo de debajo queda bajo el pliegue (2026-12-03); si no caben con su alto mínimo, la
+   página se alarga en vez de apretarlos. El alto de la zona lo pone workspace.ts en su
+   `min-height`. */
+#app {
+  display: grid;
+  /* Una columna del ancho de la ventana: la de fábrica (auto) crece hasta lo mínimo de lo que lleva,
+     y los mensajes de la barra, que ceden su sitio, ensanchaban la página en una ventana estrecha. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+/* El alto de la ventana, con sus fracciones de px (workspace.ts, windowHeight). */
+.window-probe {
+  position: fixed;
+  top: 0;
+  height: 100vh;
+  visibility: hidden;
+}
+
+/* Arriba, el header y la barra de Lab. Se van con el scroll, no son sticky (Fij = a, Cayi,
+   2026-11-30, "a"): maximizar ya da la pantalla entera. Si un día se fijaran arriba (Fij = b), aquí
+   iría `position: sticky`, con `top: 0` y un `z-index` por encima de los paneles. */
+.top {
+  position: static;
+}
+
+/* El header (Bar-1 = a, Cayi, 2026-11-29; site.ts): solo navegación. El logo a la izquierda, los
+   sitios y, a la derecha, la luna (sin acción, Hd-3) y lo de cada página (en Lab, el ? y el ⚙).
+   Solo páginas, nunca paneles (Hd-1). La de ahora, en el color del texto y subrayada en magenta
+   (Hd-4 = S); la otra, en gris. Como la barra de Lab: si no cabe en el ancho de la ventana, salta
+   de línea (a la derecha, en la segunda, la luna y lo de la página), y la página no se ensancha.
+   El aire, a partir del header de Binance (Hd-6 = b, Cayi, 2026-12-03; docs/panel.md), y luego más
+   bajo, con el logo menor y el nav más grande y más separado (Cayi, 2026-12-04); a los lados, la x
+   común (`--edge`; antes, 24):
+   el logo a 26; 14 arriba y abajo de lo más alto, los botones de los iconos (29), para 58 con el
+   borde; Lab y Data a 15 px y con 12 de relleno, así que del logo a Lab hay 26 + 12 = 38 y de Lab
+   a Data, 12 + 6 + 12 = 30. */
+.site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 26px;
+  padding: 14px var(--edge);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  /* Las de arriba, rectas: tocan el borde de la ventana. */
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.site .logo {
+  display: block;
+  width: auto;
+  height: 26px;
+}
+.site .sites {
+  display: inline-flex;
+  gap: 6px;
+}
+.site .site-link {
+  padding: 4px 12px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.site .site-link:hover {
+  color: var(--text);
+}
+.site .site-link.on {
+  color: var(--text);
+  border-radius: 0;
+  box-shadow: inset 0 -2px var(--accent);
+}
+/* La luna, el ? y el ⚙, iconos sueltos sin chip:
+   como los de Binance (Cayi, 2026-12-04: "como los de binance"): en su captura, a escala 1,25,
+   su tinta mide unos 24 px de pantalla, 19,2 de CSS. Los de Material dejan aire alrededor (la tinta
+   es 20 de 24), así que su caja es de 23: unos 19 de tinta. Uno cada 38, como allí (5 entre
+   botones). En `muted`; al pasar el ratón, en `text`, y al pulsar, un poco más pequeños. Sin
+   relleno, tampoco magenta (Hd-4 = S): abiertos (la lista o el menú), en `text` y subrayados en
+   magenta, como Lab. Su zona de pulsado, 33 × 29, no menor que la de los chips (el más ancho, el ⚙,
+   32 × 26). El ? y el ⚙ son los iconos help y settings de Material Symbols
+   (Google, Apache-2.0: https://github.com/google/material-design-icons), solo su trazado. */
+.site-tools button.header-icon {
+  padding: 3px 5px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: var(--muted);
+}
+.site-tools button.header-icon::before {
+  content: "";
+  display: block;
+  width: 23px;
+  height: 23px;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.site-tools button.header-icon:hover,
+.site-tools button.header-icon.on {
+  background: none;
+  color: var(--text);
+}
+.site-tools button.header-icon:active {
+  transform: scale(0.88);
+}
+.site-tools button.header-icon.on {
+  box-shadow: inset 0 -2px var(--accent);
+}
+.site-tools .controls-button {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12.84,17.64q0.36-0.36 0.36-0.89t-0.36-0.89T11.95,15.5t-0.89,0.36q-0.36,0.36-0.36,0.89t0.36,0.89T11.95,18t0.89-0.36Zm-1.79-3.49H12.9q0-0.82 0.19-1.3t1.06-1.3q0.65-0.65 1.03-1.24T15.55,8.9q0-1.4-1.03-2.15T12.1,6Q10.68,6 9.79,6.75T8.55,8.55L10.2,9.2q0.13-0.45 0.56-0.97T12.1,7.7q0.8,0 1.2,0.44T13.7,9.1q0,0.5-0.3,0.94t-0.75,0.81q-1.1,0.97-1.35,1.47t-0.25,1.82ZM12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z'/%3E%3C/svg%3E");
+}
+.site-tools .options-button {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.25,22l-0.4-3.2q-0.32-0.13-0.61-0.3T7.68,18.13L4.7,19.38L1.95,14.63l2.58-1.95Q4.5,12.5 4.5,12.34q0-0.16 0-0.34t0-0.34t0.03-0.34L1.95,9.38L4.7,4.63L7.68,5.88Q7.95,5.68 8.25,5.5t0.6-0.3L9.25,2h5.5l0.4,3.2q0.33,0.13 0.61,0.3t0.56,0.38L19.3,4.63l2.75,4.75l-2.57,1.95q0.02,0.18 0.02,0.34t0,0.34t0,0.34t-0.05,0.34l2.57,1.95l-2.75,4.75l-2.95-1.25q-0.27,0.2-0.57,0.38t-0.6,0.3L14.75,22H9.25ZM11,20h1.98l0.35-2.65q0.78-0.2 1.44-0.59t1.21-0.94l2.47,1.03l0.98-1.7l-2.15-1.63q0.13-0.35 0.17-0.74T17.5,12t-0.05-0.79q-0.05-0.39-0.17-0.74l2.15-1.63l-0.98-1.7L15.98,8.2q-0.55-0.57-1.21-0.96T13.33,6.65L13,4H11.03L10.68,6.65Q9.9,6.85 9.24,7.24T8.03,8.17L5.55,7.15L4.58,8.85l2.15,1.6Q6.6,10.83 6.55,11.2T6.5,12q0,0.4 0.05,0.77t0.17,0.75L4.58,15.15l0.98,1.7L8.03,15.8q0.55,0.58 1.21,0.96t1.44,0.59L11,20Zm1.05-4.5q1.45,0 2.47-1.03T15.55,12T14.53,9.52T12.05,8.5q-1.47,0-2.49,1.02T8.55,12t1.01,2.47t2.49,1.03ZM12,12Z'/%3E%3C/svg%3E");
+}
+/* La luna (Hd-3): reacciona al ratón como el ? y el ⚙,
+   aunque hasta que haya tema claro no hace nada
+   (su ficha lo dice). Su dibujo (viewBox 16, con trazo) llena menos su caja que los de Material:
+   con 24 queda en unos 19 de tinta, como la luna de Binance, y con medio px menos de relleno su
+   botón sigue en 33 × 29. */
+.site-tools button.theme-button {
+  padding: 2.5px 4.5px;
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z'/%3E%3C/svg%3E");
+}
+.site-tools button.theme-button::before {
+  width: 24px;
+  height: 24px;
+}
+.site-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+/* Una sola línea: un aviso largo se recorta (entero al pasar el ratón) y no quita alto a los
+   paneles. Los controles no se encogen; solo si no caben en el ancho de la ventana, saltan de
+   línea. Los mensajes ocupan lo que dejen (base 0: nunca hacen saltar la barra), y en ellos
+   ceden sitio por turnos (más abajo, en qué orden). Es una tarjeta más, con el hueco, las esquinas y
+   el fondo de los paneles (Cayi, 2026-12-26: "que afecte también al rectángulo de los run"): el run
+   empieza donde el logo, y los mensajes acaban donde el ⚙. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(10px + var(--air));
+  margin: var(--dock-gap) var(--dock-gap) 0;
+  padding: calc(4px + var(--air)) var(--inset);
+  background: var(--panel);
+  border-radius: var(--radius);
+}
+.bar > * {
+  flex-shrink: 0;
+}
+.bar .messages {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden; /* los huecos entre mensajes vacíos, si el aviso de datos lo ocupa todo */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar .server,
+.bar .data-warnings,
+.bar .status,
+.bar .notice,
+.bar .hint {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Quién cede antes. Flexbox reparte lo que falta según flex-shrink × ancho: con factores que se
+   llevan 1e5, lo que pierde el de abajo mientras el de arriba aún tiene ancho son milésimas de
+   píxel, sin elipsis, así que ceden por turnos. Ninguno baja de 1: si los que quedan suman menos,
+   flexbox solo reparte esa fracción de lo que falta, y lo demás desborda. La pista y el estado
+   "Loading…", como siempre (10 a 1 entre ellos); los avisos de los datos (freshness.py) y los del
+   run, a la par; el aviso breve ("Copied…"), porque responde a lo que se acaba de hacer y en 2,5 s
+   devuelve el sitio, y con él el estado del servidor, que es corto; y lo último, el error de carga
+   del run, porque un run que no carga deja los gráficos vacíos. */
+.bar .hint {
+  flex-shrink: 1e16;
+}
+.bar .status {
+  flex-shrink: 1e15;
+}
+.bar .data-warnings,
+.bar .status.warning {
+  flex-shrink: 1e10;
+}
+.bar .notice,
+.bar .server {
+  flex-shrink: 1e5;
+}
+.bar .status.error {
+  flex-shrink: 1;
+}
+.bar .data-warnings {
+  color: var(--sell);
+}
+.bar .server.up {
+  color: var(--green);
+}
+.bar .server.down {
+  color: var(--down);
+}
+.bar .server.unknown {
+  color: var(--muted);
+}
+.bar .status {
+  color: var(--down);
+}
+.bar .status.warning {
+  color: var(--sell);
+}
+.bar .status.loading {
+  color: var(--muted);
+}
+.bar .notice {
+  color: var(--accentLight);
+}
+.bar .hint {
+  color: var(--muted);
+  margin-left: auto;
+  font-size: 12px;
+}
+.bar button,
+.bar select,
+.site-tools button {
+  background: var(--border);
+  color: var(--text);
+  font: inherit;
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.bar select {
+  max-width: 32em;
+}
+.bar button:hover,
+.site-tools button:hover {
+  background: var(--control);
+}
+/* Encendido (Hd-4 = S): el mismo fondo y el mismo texto, con el borde en magenta. Con el ratón
+   encima se queda en su relleno: sobre `control`, el de los apagados con el ratón encima, el magenta
+   no llega a 3:1 (2,73; contrast.test.mjs, revisor-24, M3). */
+.bar button.on {
+  border-color: var(--accent);
+}
+.bar button.on:hover {
+  background: var(--border);
+}
+
+/* Los colores de dockview, del tema (theme.ts), para que la prueba de contraste los mida. Con
+   :root delante, pesan más que los de su tema oscuro, que se cargan después. */
+:root .dockview-theme-dark {
+  --dv-group-view-background-color: var(--panel);
+  --dv-tabs-and-actions-container-background-color: var(--panel);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--control);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--control);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--panel);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--panel);
+  --dv-activegroup-visiblepanel-tab-color: var(--tabActive);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--tabActive);
+  --dv-activegroup-hiddenpanel-tab-color: var(--tabHidden);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--tabHidden);
+  /* Las rayas que dockview pone por su cuenta: entre las pestañas, ninguna; entre los gráficos de la
+     sección, la de los bordes. */
+  --dv-tab-divider-color: var(--panel);
+  --dv-separator-border: var(--control);
+}
+
+/* Con su propio contexto de apilado: los separadores de dockview (z-index 99) y sus capas quedan
+   por debajo de lo que flota sobre la página (la ventanita de un indicador, 95; el menú ⚙, 90). Sin
+   él, un separador que pasaba bajo los ajustes centrados se llevaba el clic (corrector-27: con dos
+   gráficos de 640 px, el de en medio caía en la casilla de la EMA 2 del volumen). */
+.dock {
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+  box-sizing: border-box;
+  padding: var(--dock-gap);
+}
+.dock .dv-dockview {
+  background: var(--gutter);
+}
+/* Entre grupos ya separa el hueco: sin la raya de dockview, que caería sobre la tarjeta (su
+   `hideBorders` no la quita en la 8.8.3). Entre los gráficos de la sección, sí. */
+.dock .dv-view:not(:first-child):not(.section-grid .dv-view)::before {
+  content: none;
+}
+/* El alto de la barra de pestañas (TAB_BAR, pageheight.ts): el aire, el chip (26) y su margen. El aire va
+   de relleno arriba: lo de la barra (los iconos del grupo, el +) queda centrado con el chip. */
+.dock .dv-tabs-and-actions-container {
+  box-sizing: border-box;
+  height: calc(var(--air) + var(--chip) + 2 * var(--chip-margin));
+  padding-top: var(--air);
+}
+/* Cada grupo, una tarjeta. */
+.dv-groupview {
+  border-radius: var(--radius);
+}
+/* Maximizado (workspace.ts, fillWindow), "tiene que ocupar todo todo, como en binance":
+   el grupo llena la ventana, sin cabecera, sin la barra del run y sin hueco ni esquinas.
+   Lo de encima no se quita, para lo que se sigue pudiendo pedir con el teclado: no ocupa ni se ve,
+   salvo el menú ⚙ (Alt+O) y lo que la barra tenga que decir en el momento: el aviso breve ("Copied…") y
+   un error de carga, flotando. Los avisos que duran los dice la señal junto a ⛶ (baralert.ts). */
+.maximized {
+  --dock-gap: 0px;
+  --radius: 0px;
+}
+/* Con zoom, los paneles acaban en px enteros: el resto de px de la ventana, de su color. */
+.maximized body {
+  --gutter: var(--panel);
+}
+/* Y lo que dockview, que reparte por su cuenta en el ancho redondeado, se pase de ella, fuera: medio px
+   ponía las dos barras de scroll. */
+.maximized .dock {
+  overflow: clip;
+}
+.maximized .top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 0;
+  visibility: hidden;
+}
+.maximized .bar .messages {
+  position: fixed;
+  top: 6px;
+  left: 50%;
+  width: max-content;
+  max-width: 50vw;
+  transform: translateX(-50%);
+  /* El error, que se queda, y debajo el aviso, sin quitarse sitio. No reciben el ratón: debajo están las
+     pestañas. */
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+}
+.maximized .bar .messages > :not(.notice, .status.error) {
+  display: none;
+}
+.maximized .bar .messages > :is(.notice, .status.error):not(:empty) {
+  visibility: visible;
+  flex-shrink: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 3px 10px;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+}
+/* Sin el ratón, su `title` no sale: el texto entero, en las líneas que haga falta. */
+.maximized .bar .messages > .status.error {
+  white-space: normal;
+}
+/* Con Chart delante, ni su barra de pestañas: la
+   señal, ⛶ y ⤢ bajan a su fila (workspace.ts, `rowOf`). Lo decide dónde está ⤢ y nada más: si no está en
+   la fila, la barra se ve, así que siempre hay por dónde salir. */
+.dv-groupview:has(.section-row .maximize) > .dv-tabs-and-actions-container {
+  display: none;
+}
+/* Y los mensajes, abajo: arriba taparían la fila o la barrita de un dibujo. Por encima del eje de tiempo
+   (28, PRICE_CHROME), con la fecha de la cruz, y del logo de TradingView, que con dos columnas cae casi en
+   el centro (a 10 del eje, de unos 20). */
+.maximized:has(.section-row .maximize) .bar .messages {
+  top: auto;
+  bottom: 66px;
+}
+/* Un grupo que acaba antes del fondo de la zona (workspace.ts, `showBackground`): su contenido mide
+   lo que se ve, con el fondo de los paneles, y debajo, hasta el fondo de la zona, el de la página. */
+.dv-groupview.ends-at-fold {
+  background-color: var(--gutter);
+}
+.dv-groupview.ends-at-fold > .dv-content-container {
+  background-color: var(--panel);
+  border-radius: 0 0 var(--radius) var(--radius);
+  overflow: clip;
+}
+
+/* Las pestañas, chips: la que se ve, el mismo en todos los
+   grupos (2026-12-29: "el color más chillón deberíamos quitarlo"), y las de detrás, solo su texto.
+   Los colores, arriba, en las variables de dockview. El nombre va centrado, con el mismo relleno a
+   los dos lados: en el de la
+   derecha sale la ✕. El relleno es de `.dv-default-tab`, que lleva la ayuda: así la da el chip
+   entero. */
+.dock .dv-tabs-container {
+  padding-left: calc(var(--inset) - 1px - var(--air) / 2);
+}
+.dock .dv-tab {
+  margin: var(--chip-margin) calc(1px + var(--air) / 2);
+  padding: 0;
+  border-radius: 6px;
+}
+.dock .dv-tab .dv-default-tab {
+  padding: 0 var(--chip-side);
+  box-sizing: border-box;
+}
+.dock .dv-tab .dv-default-tab .dv-default-tab-content {
+  margin: 0;
+}
+/* Al pasar el ratón por una de detrás, un chip más tenue que el de la que se ve. */
+.dock .dv-tab:hover {
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--border);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--border);
+  --dv-activegroup-hiddenpanel-tab-color: var(--text);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--text);
+}
+/* El anillo del teclado, por fuera del chip: `accent` no se ve sobre su gris. Dockview quita el de todas
+   y pone el suyo, de 1 px, en un ::after. Si el foco lo dejó un clic, ni el anillo ni, más abajo, la ✕
+   (focus.ts). */
+:root:not([data-focus="pointer"]) .dock .dv-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.dock .dv-tab:focus-visible::after {
+  content: none;
+}
+/* La ✕, solo al ir a usarla:
+   en el relleno de la derecha, que ya está ahí, así que ni tapa el nombre ni mueve nada al salir: su
+   caja, desde 1 px después del nombre (pegada a él, un clic en su última letra la cerraba) hasta el borde
+   del chip, y el dibujo, junto al nombre.
+   Oculta no recibe el ratón: un clic en su sitio es de la pestaña. */
+.dock .dv-tab .dv-default-tab .dv-default-tab-action {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(var(--chip-side) - 1px);
+  box-sizing: border-box;
+  justify-content: flex-end;
+  padding: 0 2px 0 0;
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+}
+.dock .dv-default-tab-action .dv-svg {
+  width: 8px;
+  height: 8px;
+}
+:root:not([data-focus="pointer"])
+  .dock
+  .dv-tab:focus-visible
+  .dv-default-tab
+  .dv-default-tab-action {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: hover) {
+  .dock .dv-tab:hover .dv-default-tab .dv-default-tab-action {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+/* Sin ratón (una pantalla táctil) no hay por dónde pasar: siempre, en la de cada grupo que se ve. Las
+   demás, sin ella; que el toque que las trae delante no las cierre, workspace.ts. */
+@media (hover: none) {
+  .dock .dv-tab.dv-active-tab .dv-default-tab .dv-default-tab-action {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+/* La lista de las pestañas que no caben en su grupo (de dockview), como las demás: sin borde, con el
+   mismo fondo que la barra de pestañas, parecía un trozo de ella. */
+:root .dv-tabs-overflow-container {
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+}
+/* El anillo de foco del teclado, en magenta (Hd-4 = S) en vez del azul del navegador. Sin peso
+   (:where): lo que ya tiene el suyo (las muestras de color, la tabla de Trades, las pestañas de
+   dockview, las ventanitas que se enfocan al abrirse) lo conserva. */
+:where(button, select, input, a[href], [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* Con el foco de un clic, sin anillo, aunque luego se pulse una tecla (Chrome lo enciende con cualquiera;
+   ella usa atajos y Vimium): lo dice focus.ts. En un campo de texto, siempre: dice dónde se escribe. */
+:where(:root[data-focus="pointer"])
+  :where(
+    button,
+    select,
+    a[href],
+    [tabindex],
+    input[type="checkbox"],
+    input[type="radio"]
+  ):focus-visible {
+  outline: none;
+}
+/* Hd-5, a prueba hasta que Cayi la vea (la (b) de revisor-24, M9; si elige la (a), se revierte
+   este commit): sobre el gráfico, el anillo de foco va en el color del texto, como las muestras de
+   color, y el magenta no entra nunca en un gráfico (a 3000 K queda a ΔE 5,6 de la vela bajista).
+   Son los botones de la leyenda (👁, ⚙, ✕ y plegar) y el enlace del logo de
+   TradingView. Fuera del gráfico, sigue en magenta. */
+.legend button:focus-visible,
+.tv-lightweight-charts a[href]:focus-visible {
+  outline-color: var(--text);
+}
+
+/* El botón ⤢ de cada barra de pestañas (workspace.ts, maximizeButton): un icono como los de las
+   filas de los indicadores (16 px, un dibujo de una línea en muted, text al pasar el ratón), al
+   final de la barra, en la x común. Maximizado, el dibujo de restaurar. */
+.group-actions {
+  display: flex;
+  align-items: center;
+  gap: calc(6px + var(--air));
+  height: 100%;
+  padding: 0 var(--inset) 0 6px;
+}
+.group-actions button.icon,
+.data-head button.icon {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.group-actions button.icon:hover,
+.group-actions button.icon:focus-visible,
+.data-head button.icon:hover,
+.data-head button.icon:focus-visible {
+  color: var(--text);
+}
+.group-actions button.icon::before,
+.data-head button.icon::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+/* Multi Chart (Hd-28, workspace.ts, groupActions): a la izquierda de ⧉, solo con un Chart delante.
+   Su dibujo es el icono widgets de Material Symbols (Google, Apache-2.0:
+   https://github.com/google/material-design-icons), solo su trazado, como el ? y el ⚙ del header.
+   Pulsado, como ellos, a scale(0.88); con su menú abierto, encendido en text. */
+.group-actions button.multichart {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M666-440 440-666l226-226 226 226-226 226Zm-546-80v-320h320v320H120Zm400 400v-320h320v320H520Zm-400 0v-320h320v320H120Zm80-480h160v-160H200v160Zm467 48 113-113-113-113-113 113 113 113Zm-67 352h160v-160H600v160Zm-400 0h160v-160H200v160Zm160-400Zm194-65ZM360-360Zm240 0Z'/%3E%3C/svg%3E");
+}
+.group-actions button.multichart:active {
+  transform: scale(0.88);
+}
+.group-actions button.multichart[aria-expanded="true"] {
+  color: var(--text);
+}
+/* ⧉, copiar el panel en texto (Hd-24, workspace.ts, copyButton): justo a la izquierda de ⤢, en el
+   mismo sitio en todos los grupos. Su dibujo es el icono content_copy de Material Symbols (Google,
+   Apache-2.0: https://github.com/google/material-design-icons), solo su trazado, como Multi Chart.
+   Pulsado, como él, a scale(0.88). */
+.group-actions button.copy,
+.data-head button.copy {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z'/%3E%3C/svg%3E");
+}
+.group-actions button.copy:active,
+.data-head button.copy:active {
+  transform: scale(0.88);
+}
+/* ⤢, dos flechas en diagonal (Pu-3 = a), como en Binance: las cuatro esquinas, que
+   son el dibujo habitual de la pantalla completa, para ⛶, que solo sale con el panel maximizado. */
+.group-actions .maximize {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9'/%3E%3C/svg%3E");
+}
+.group-actions .maximize.on {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3v4h4M9 7l4.5-4.5M7 13V9H3M7 9l-4.5 4.5'/%3E%3C/svg%3E");
+}
+.group-actions .fullscreen {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4'/%3E%3C/svg%3E");
+}
+.group-actions .fullscreen.on {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2v4H2M10 2v4h4M14 10h-4v4M2 10h4v4'/%3E%3C/svg%3E");
+}
+/* En la fila de la sección Chart, maximizada: enteros, a la derecha, y si falta ancho ceden los controles,
+   que se recortan antes de llegar a ellos (4 px, para el anillo del teclado). Vacío, no está. */
+.section-row > .group-actions {
+  flex: none;
+  /* 1 menos que la fila sin su borde (SECTION_ROW): los iconos, en px enteros. */
+  align-self: flex-start;
+  height: calc(var(--section-row) - 2px);
+  padding: 0;
+}
+.section-row > .group-actions:empty {
+  display: none;
+}
+.chart-row:has(+ .group-actions > .maximize) {
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+/* La señal de los avisos de la barra, maximizado (baralert.ts): sus dibujos, los de la leyenda. */
+.group-actions .bar-alert {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 3px;
+}
+/* El "+" al final de la tira de pestañas de cada grupo (Hd-29a, workspace.ts, addButton): como el
+   texto de una pestaña de fondo, en muted, y en text al pasar el ratón. Abre la lista de los
+   paneles cerrados; sin ninguno, la lista lo dice, tenue. */
+.group-add {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.group-add button.add-panel {
+  height: 100%;
+  padding: 0 10px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.group-add button.add-panel:hover,
+.group-add button.add-panel:focus-visible,
+.group-add button.add-panel[aria-expanded="true"] {
+  color: var(--text);
+}
+.study-popup .popup-empty {
+  padding: 2px 8px;
+  color: var(--muted);
+}
+.host {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+/* Equity, Trades y Trials empiezan a la misma distancia de sus pestañas que antes de acercar a ellas la
+   fila de la sección, que le quitó al chip 2 px de margen. Run ya la tiene, con su relleno. */
+.dv-content-container > .host:not(:has(.chart-section, .runinfo)) {
+  box-sizing: border-box;
+  padding-top: 2px;
+}
+/* El gráfico deja abajo una franja para sus botones, fuera de sus paneles. */
+.host .chart {
+  position: absolute;
+  inset: 0 0 22px;
+}
+/* Run plegado (Hd-22, workspace.ts): Run · Trials, sola en su columna, acaba en el pliegue sin
+   scroll propio (`clip`: ni el foco la desplaza), con lo que no cabe bajo un difuminado al color del
+   panel, como el de las fichas de ayuda, y una tira abajo con su botón, como la de LOG y AUTO de un
+   Chart. Desplegada, su contenido mide su alto natural (lo mide workspace.ts) y la tira va al final,
+   sin difuminado y sin taparlo. */
+.dv-groupview.foldable > .dv-content-container {
+  position: relative;
+}
+.dv-groupview.foldable.unfolded > .dv-content-container > .host {
+  height: auto;
+  padding-bottom: 22px;
+}
+.dv-groupview.foldable.unfolded > .dv-content-container > .host > .host {
+  height: auto;
+  overflow: visible;
+}
+.dv-groupview.foldable:not(.unfolded) > .dv-content-container > .host > .host {
+  overflow: clip;
+}
+.fold-strip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  /* Su botón lleva 5 de relleno: el texto, en la x común. */
+  padding-left: calc(var(--inset) - 5px);
+  background: var(--panel);
+}
+.dv-groupview.foldable:not(.unfolded) .fold-strip::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 28px;
+  background: linear-gradient(to bottom, transparent, var(--panel));
+  pointer-events: none;
+}
+.legend {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  z-index: 5;
+  pointer-events: none;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.legend .up {
+  color: var(--up);
+}
+.legend .down {
+  color: var(--down);
+}
+.legend .muted {
+  color: var(--muted);
+}
+.legend .buy {
+  color: var(--buy);
+}
+.legend .sell {
+  color: var(--sell);
+}
+.legend .gap {
+  color: var(--gap);
+}
+/* Lo que dicen las marcas del run en su vela (marks.ts), en el color de cada una. */
+.legend .mark-liquidation {
+  color: var(--markLiq);
+}
+.legend .mark-stop {
+  color: var(--markStop);
+}
+.legend .mark-end {
+  color: var(--markEnd);
+}
+
+/* Las filas de los indicadores (studylegend.ts), entre la línea de la vela y las notas. Sus
+   controles, botones de icono sin texto: un dibujo de una línea en el color del texto que tengan
+   (muted, ya medido a 3000 K; text al pasar el ratón), nunca un emoji a color. Salen, justo tras su
+   texto, en la fila que señala el ratón o con el foco del teclado dentro, y solo entonces reciben
+   el ratón. Las filas nunca lo reciben: justo bajo su texto, la rueda, el arrastre y los dibujos
+   siguen siendo del gráfico (legendhover.ts).
+   Los de las filas de encima de las velas van en columna, tras la más ancha con los valores más
+   anchos de sus velas (--rows-ch, de studylegend.ts), para que no salten de una fila a otra ni se
+   muevan con cada vela (Cayi, nov-2026 y Ley-1 = b, 2026-12-27). Los de las franjas, tras su propio
+   texto: mientras se señala una, su ancho no encoge (--held), para que no se muevan al ir hacia ellos.
+   La leyenda no pasa del área de las velas (su ancho, de pricepanel.ts): en un gráfico estrecho,
+   una fila mide lo que ella y sus valores se parten en varias líneas, con los controles aún
+   dentro. */
+.legend {
+  /* Los tres iconos, también en las marcas, que no llevan ✕ (su hueco se guarda), y lo que ocupan con
+     el hueco que los separa de los valores (lo mismo en LEGEND_CONTROLS, pricepanel.ts). */
+  --icons: calc(3 * 16px + 2 * 1px);
+  --controls: calc(6px + var(--icons));
+}
+.legend .study-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: calc(min(var(--rows-ch, 0ch), var(--studies-width, 100%)) + var(--controls));
+}
+/* La columna, como mucho al 60 % del panel de velas (--studies-width, de studiesWidth, legendfit.ts):
+   la fila que no llega se parte por sus palabras, sin cortar un valor. */
+.legend .study-row:not(.in-pane) {
+  max-width: calc(var(--studies-width, 100%) + var(--controls));
+}
+.legend .study-items .whole {
+  white-space: nowrap;
+}
+/* El texto y los controles sacan su fondo unos píxeles, sobre el relleno de la fila y el hueco, sin
+   mover nada: en la fila más ancha, los dos trozos se tocan. */
+.legend .study-items {
+  min-width: 0;
+  align-self: center;
+  margin: 0 -4px;
+  padding: 0 4px;
+  background: var(--backdrop, transparent);
+  border-radius: 2px;
+}
+/* A la altura de la primera línea del texto, si se parte. */
+.legend .study-controls {
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+  gap: 1px;
+  width: var(--icons);
+  margin: 0 -4px 0 -2px;
+  padding: 0 4px 0 2px;
+  background: var(--backdrop, transparent);
+  border-radius: 2px;
+  opacity: 0;
+}
+.legend .study-row.lit .study-controls,
+.legend .study-row:focus-within .study-controls {
+  opacity: 1;
+}
+.legend button,
+.legend-list button {
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.legend button:hover,
+.legend button:focus-visible,
+.legend-list button:hover,
+.legend-list button:focus-visible {
+  color: var(--text);
+}
+.legend button.icon {
+  width: 16px;
+  height: 16px;
+}
+.legend button.icon::before,
+.legend-list button.icon::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+/* Solo los de la fila encendida: los demás ni se ven ni estorban a lo que haya debajo. */
+.legend .study-controls .icon {
+  pointer-events: none;
+}
+.legend .study-row.lit .study-controls .icon,
+.legend .study-row.keyed .study-controls .icon {
+  pointer-events: auto;
+}
+.legend .eye,
+.legend-list .eye {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 8s2.5-4.5 6.5-4.5 6.5 4.5 6.5 4.5-2.5 4.5-6.5 4.5S1.5 8 1.5 8z'/%3E%3Ccircle cx='8' cy='8' r='2'/%3E%3C/svg%3E");
+}
+.legend .eye.off,
+.legend-list .eye.off {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 8s2.5-4.5 6.5-4.5 6.5 4.5 6.5 4.5-2.5 4.5-6.5 4.5S1.5 8 1.5 8z'/%3E%3Ccircle cx='8' cy='8' r='2'/%3E%3Cpath d='M2.5 13.5l11-11'/%3E%3C/svg%3E");
+}
+.legend .gear,
+.legend-list .gear {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='2'/%3E%3Cpath d='M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4'/%3E%3Ccircle cx='8' cy='8' r='4.5'/%3E%3C/svg%3E");
+}
+.legend .remove,
+.legend-list .remove {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E");
+}
+.legend .fold {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+}
+/* La leyenda del precio va sin fondo, y la fila que señala el ratón (la clase `lit`, de
+   legendhover.ts) o la que tiene el foco del teclado, si se llegó navegando con él (`keyed`), lleva
+   a su ancho el del gráfico, opaco, para leerse sobre lo que tenga detrás: los bloques del TPO, los
+   niveles del grid, las velas o las líneas (Ley-b, Cayi, 2026-11-24, y con cualquier cosa detrás,
+   2026-11-25; solo esa fila, 2026-12-26; el contraste, en contrast.test.mjs). Las de los indicadores
+   de encima de las velas, en dos trozos, detrás del texto y detrás de los iconos: entre los dos se ve
+   el gráfico (Ley-1 = b). Con un dibujo bajo el puntero, no (`see-through`): lo taparía al ir a
+   cogerlo. El ancho y el margen no cambian al
+   encenderse: solo el color, sin transición. */
+.legend .legend-row {
+  width: fit-content;
+  max-width: calc(100% - 4px);
+  margin-left: -4px;
+  padding: 0 4px;
+  border-radius: 2px;
+}
+.legend .legend-row.lit:not(.see-through),
+.legend .legend-row.keyed {
+  --backdrop: var(--background);
+}
+.legend .legend-row:not(.study-row),
+.legend .in-pane {
+  background: var(--backdrop, transparent);
+}
+/* El volumen y el %B, encima de sus paneles (studylegend.ts, placeInPanes), con el margen y el
+   relleno de las demás filas. */
+.legend .study-row.in-pane {
+  position: absolute;
+  left: 0;
+  min-width: min(var(--held, 0ch) + var(--controls), 100% - 4px);
+}
+/* La primera línea de la leyenda con dos o más gráficos: cuál es y su marco (main.ts, showRow). */
+.legend .chart-title {
+  color: var(--text);
+}
+.legend .study-name {
+  color: var(--muted);
+}
+/* El pie (legendshell.ts): el botón que recoge la leyenda (⌃) o la abre (⌄), lo que dice en su lugar
+   ("Chart 2 · 15m", o "› 5 indicators" si abierta no caben) y la señal de los avisos. El texto va en
+   CSS, para que no entre en el de la leyenda. */
+.legend-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend .fold {
+  flex: none;
+}
+.legend .fold[aria-expanded="true"] {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10l4-4 4 4'/%3E%3C/svg%3E");
+}
+.legend-said {
+  color: var(--muted);
+}
+.legend-said::before {
+  content: attr(data-text);
+}
+.legend.collapsed .legend-said {
+  color: var(--text);
+}
+.legend .legend-dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+/* "› 5 indicators", los que no caben: un botón que abre su lista (legendlist.ts). */
+.legend .legend-listed {
+  white-space: nowrap;
+}
+.legend .legend-listed:hover,
+.legend .legend-listed:focus-visible,
+.legend .legend-listed[aria-expanded="true"] {
+  color: var(--text);
+}
+/* Esa lista: cada uno con sus controles en columna, siempre a la vista, y algo mayores que en su fila. */
+.legend-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 1px 12px;
+}
+.legend-list-row.hidden {
+  color: var(--muted);
+}
+.legend-list-controls {
+  display: flex;
+  gap: 2px;
+  /* También las marcas, que no llevan ✕: así los otros dos quedan en su columna. */
+  width: 64px;
+}
+.legend-list button.icon {
+  width: 20px;
+  height: 20px;
+}
+/* La señal: un punto en el color del aviso más grave y, con una liquidación, ⚠ en su lugar (de una
+   línea, como los demás iconos): a 3000 K dos puntos de color casi no se distinguen. */
+.legend .legend-dot::before,
+.group-actions .bar-alert::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--helpWarn);
+}
+.legend .legend-dot[data-alert="none"]::before {
+  background: none;
+}
+.legend .legend-dot[data-alert="stop"]::before {
+  background: var(--markStop);
+}
+.legend .legend-dot[data-alert="liquidation"]::before,
+.group-actions .bar-alert[data-alert="severe"]::before {
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  background: var(--markLiq);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2l6.5 12h-13z'/%3E%3Cpath d='M8 6.5v3.5M8 12v.01'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+/* Las notas de la vela: sus fills y su aviso más grave, cada uno en una línea, con … y "+N". */
+.legend .legend-fills {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.legend .legend-alert {
+  display: flex;
+  gap: 6px;
+}
+.legend .legend-alert-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.legend .legend-more {
+  color: var(--muted);
+}
+/* Recogida, solo el pie; y abierta sin sitio, lo que cede (legendfit.ts): los indicadores, luego las
+   notas y, al final, las líneas de más del título y de la vela. Las filas del volumen y del %B, sobre
+   sus franjas (`in-pane`), se ven siempre, para saber qué es cada una y llegar a sus ajustes (Cayi,
+   12-18): recogida, solo su nombre. */
+.legend.collapsed .chart-title,
+.legend.collapsed .legend-candle,
+.legend.collapsed .legend-notes,
+.legend.collapsed .study-row:not(.in-pane),
+.legend.collapsed .in-pane .study-items,
+.legend[data-yielded="1"] .study-row:not(.in-pane),
+.legend[data-yielded="2"] .study-row:not(.in-pane),
+.legend[data-yielded="3"] .study-row:not(.in-pane),
+.legend[data-yielded="2"] .legend-notes,
+.legend[data-yielded="3"] .legend-notes {
+  display: none;
+}
+/* Sin sus valores, el ancho que se les guarda alejaría los controles de su nombre. */
+.legend.collapsed .study-row {
+  min-width: 0;
+}
+.legend.collapsed .in-pane::before {
+  content: attr(data-name);
+  color: var(--muted);
+}
+.legend[data-yielded="3"] .chart-title,
+.legend[data-yielded="3"] .legend-candle,
+.legend .study-row.one-line .study-items {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* La letra de la leyenda, para medirla (PROBE_CHARS, pricepanel.ts): 40 caracteres, en CSS para que
+   no entren en su texto. */
+.legend-probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+}
+.legend-probe::before {
+  content: "0000000000000000000000000000000000000000";
+}
+/* La ficha de los avisos enteros (legendcard.ts): como la leyenda encendida, con el borde de una
+   ventanita. No recibe el ratón. */
+.legend-card {
+  position: fixed;
+  z-index: 40;
+  max-width: min(560px, calc(100vw - 12px));
+  box-sizing: border-box;
+  padding: 6px 8px;
+  background: var(--background);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--gap);
+  pointer-events: none;
+}
+.legend-card .muted,
+.legend-card .mark-end {
+  color: var(--muted);
+}
+.legend-card .mark-liquidation {
+  color: var(--markLiq);
+}
+.legend-card .mark-stop {
+  color: var(--markStop);
+}
+
+/* La ventanita de un indicador y la lista de "ƒx Indicators" (popover.ts), sobre todo, con el fondo
+   y el borde del menú ⚙. */
+.study-popup {
+  position: fixed;
+  z-index: 95;
+  min-width: 10em;
+  max-height: calc(100vh - 12px);
+  overflow-y: auto;
+  padding: 6px 0;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+  font-size: 12px;
+}
+/* Con el foco en ella misma (al abrirse), sin el anillo: ya se ve que está abierta. */
+.study-popup:focus {
+  outline: none;
+}
+.study-popup .popup-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 4px;
+  font-weight: bold;
+}
+/* Los ajustes de un indicador: siempre del ancho del recuadro de ayuda, para que desplegar su
+   explicación no la ensanche ni mueva el ?; centrados (popover.ts). */
+.study-popup.settings {
+  box-sizing: border-box;
+  width: 360px;
+  max-width: calc(100vw - 12px);
+}
+/* Su explicación, tras el ?: con los colores del recuadro de ayuda (.help-body, ya medidos sobre
+   surface). */
+.study-popup .popup-help {
+  padding: 0 12px 6px;
+  line-height: 1.4;
+}
+.study-popup .popup-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 12px;
+}
+.study-popup .popup-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 6px 12px 0;
+}
+.study-popup button.popup-button,
+.study-popup button.popup-about,
+.study-popup button.popup-item {
+  padding: 2px 8px;
+  background: var(--control);
+  border: none;
+  border-radius: 3px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.study-popup .popup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 6px;
+}
+.study-popup button.popup-item {
+  background: none;
+  text-align: left;
+}
+.study-popup button.popup-item::before {
+  display: inline-block;
+  width: 1.2em;
+  content: "";
+}
+.study-popup button.popup-item[aria-pressed="true"]::before {
+  content: "✓";
+}
+.study-popup button.popup-about {
+  padding: 0 6px;
+  font-weight: bold;
+}
+.study-popup button.popup-item:hover,
+.study-popup button.popup-about:hover,
+.study-popup button.popup-button:hover {
+  background: var(--border);
+}
+
+/* LOG y AUTO, en esa franja, bajo el eje de precios: como en TradingView; delante, ✛ y 🔗. */
+.scale-buttons {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 4px;
+}
+.scale-buttons button,
+.tf-picker button,
+.chart-row button,
+.fold-strip button {
+  background: none;
+  color: var(--muted);
+  font:
+    bold 11px ui-monospace,
+    monospace;
+  border: none;
+  border-radius: 3px;
+  padding: 1px 5px;
+  cursor: pointer;
+}
+.scale-buttons button:hover,
+.tf-picker button:hover,
+.chart-row button:hover,
+.fold-strip button:hover {
+  background: var(--border);
+  color: var(--text);
+}
+/* Encendidos, una pastilla gris con texto blanco, sin magenta. */
+.scale-buttons button.on,
+.chart-row button.on {
+  background: var(--buttonOn);
+  color: var(--buttonOnText);
+}
+/* El marco activo, "solo la iluminamos y ya": ni fondo ni recuadro. La negrita la llevan todos, así que
+   al cambiar de uno a otro ninguno se mueve. */
+.tf-picker button.on {
+  background: none;
+  color: var(--buttonOnText);
+}
+/* Con un solo gráfico de precio a la vista, ✛ y 🔗 no tienen con quién (main.ts). */
+.single-chart .chart-row button.sync {
+  display: none;
+}
+/* 🔗 es un emoji y no toma el color: apagados, los dos se ven tenues. */
+.chart-row button.sync:not(.on) {
+  opacity: 0.35;
+}
+
+/* La fila de marcos (Hd-19a = R2, pricepanel.ts), al principio de la fila de la sección (MC-3),
+   como en Binance y TradingView: los ocho, con el que enseña el activo resaltado. Estrecha, cuando
+   no caben, un solo botón con el que enseña abre la lista (`folded`, que pone pricepanel.ts
+   midiéndolos). */
+.tf-picker {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 52px;
+  display: flex;
+  align-items: center;
+  /* Mide como sus botones: recorta a 3 px de ellos, lo que sobresale su anillo de foco. */
+  overflow: clip;
+  overflow-clip-margin: 3px;
+}
+.tf-choices {
+  display: flex;
+  flex: none;
+  gap: calc(2px + var(--air));
+}
+.tf-picker button {
+  padding: 1px 4px;
+}
+.tf-picker .tf-folded,
+.tf-picker.folded .tf-choices {
+  display: none;
+}
+.tf-picker.folded .tf-folded {
+  display: block;
+}
+
+.scale-buttons button.free,
+.host .chart-free {
+  color: var(--sell);
+}
+
+/* La lista de los controles (el botón ? y Space ?, controls.ts). */
+.shortcuts {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  padding: 8px 16px 12px;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+}
+.shortcuts[hidden] {
+  display: none;
+}
+.shortcuts h4 {
+  margin: 4px 0 8px;
+  color: var(--muted);
+}
+.shortcuts th {
+  width: 13em;
+  text-align: left;
+  font-weight: normal;
+  font-family: ui-monospace, monospace;
+  padding: 2px 16px 2px 0;
+  white-space: nowrap;
+}
+.shortcuts p {
+  margin: 8px 0 0;
+}
+.shortcuts .muted {
+  color: var(--muted);
+}
+
+/* El menú del leader (leader.ts): una tira abajo, a todo el ancho, como which-key de Neovim, con
+   las teclas en columnas. Sin colores nuevos: los de la lista de los controles. */
+.leader {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  padding: 6px 12px 10px;
+  background: var(--surface);
+  border-top: 1px solid var(--control);
+  box-shadow: 0 -4px 12px rgb(0 0 0 / 50%);
+}
+.leader[hidden] {
+  display: none;
+}
+/* La casilla que recibe las teclas (por Vimium, leader.ts): con opacidad 0, no oculta (oculta,
+   no podría tener el foco). */
+.leader-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.leader-header {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 6px;
+}
+.leader-title {
+  font-weight: bold;
+}
+.leader-hint {
+  color: var(--muted);
+}
+.leader-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 250px));
+  gap: 2px 32px;
+}
+.leader-item {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.leader-keys {
+  min-width: 2.5em;
+  font-family: ui-monospace, monospace;
+}
+.leader-keys kbd {
+  font: inherit;
+  color: var(--accentLight);
+}
+.leader-direct {
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+}
+.leader-item.reserved .leader-label,
+.leader-item.reserved kbd {
+  color: var(--muted);
+}
+/* R6: el modo, abajo a la derecha del gráfico, delante de LOG y AUTO, en la franja de sus botones
+   (como el -- INSERT -- de Neovim; a la izquierda está el marco del gráfico). */
+/* Si la tira tapa esa esquina (un gráfico que llega abajo de la ventana), justo encima de ella, en
+   el borde derecho del gráfico, con fondo para leerse sobre él (D3 de revisor-22). */
+.leader-mode.floating {
+  position: fixed;
+  z-index: 100;
+  margin-right: 0;
+  padding: 1px 6px;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 3px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+}
+.leader-mode {
+  margin-right: 8px;
+  font-size: 12px;
+  font-family: ui-monospace, monospace;
+  color: var(--accentLight);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* En un gráfico de la sección Chart, sin tira de botones (MC-3): sobre su eje de tiempo, en la
+   esquina de abajo a la derecha, como FREE (y a su izquierda si se ve: leader.ts), con el fondo del
+   panel para leerse sobre las fechas. */
+.leader-mode.corner {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 6;
+  margin-right: 0;
+  padding: 1px 5px;
+  background: var(--panel);
+  border-radius: 3px;
+}
+
+.runinfo {
+  overflow: auto;
+  padding: calc(8px + var(--air)) var(--inset);
+  box-sizing: border-box;
+}
+.runinfo h3 {
+  margin: 4px 0;
+}
+.runinfo h4 {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+.runinfo p {
+  margin: 4px 0;
+}
+.runinfo .warning {
+  color: var(--sell);
+}
+/* Un run que no se puede repetir (archivos del simulador fuera de git): más que un aviso. El ⚠
+   lo distingue también por la forma (Cayi, nov-2026). Lleva su propia fuente para salir del color
+   del aviso: Chrome no hace caso de U+FE0E y, sin una fuente que lo tenga en texto, pinta el emoji
+   amarillo (Noto Sans no lo trae). Va en CSS para que el texto del aviso siga siendo el de la API.
+   La línea de la liquidación, igual (Fo-3-b, Cayi, 2026-11-26): que no se pase por alto. */
+.runinfo .warning.severe,
+.runinfo .warning.liquidated {
+  color: var(--down);
+  font-weight: bold;
+}
+.runinfo .warning.severe::before,
+.runinfo .warning.liquidated::before {
+  content: "\26A0\FE0E  ";
+  font-family: "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
+}
+/* El enlace a Trades de la línea de la liquidación (Fo-3-b): en el color y la letra de la línea. */
+.runinfo button.link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* Las secciones, en columnas cuando caben: con la ficha ancha, cada fila no se
+   estira a todo el ancho, con el nombre lejos de su valor. Una sección no se parte entre
+   columnas. */
+.runinfo .sections {
+  columns: 340px;
+  column-gap: 24px;
+}
+/* El hueco de encima, con padding: un margen se pierde al empezar columna y las columnas no
+   empezarían a la misma altura. */
+.runinfo section {
+  break-inside: avoid;
+  padding-top: 12px;
+}
+.runinfo table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 400px;
+}
+.runinfo th {
+  text-align: left;
+  font-weight: normal;
+  color: var(--muted);
+  padding: 1px 6px 1px 0;
+}
+.runinfo td {
+  text-align: right;
+  white-space: nowrap;
+  font-family: ui-monospace, monospace;
+}
+
+/* La ayuda integrada (help.ts). */
+[data-help] {
+  cursor: help;
+}
+/* La fila bajo el ratón: en la ficha de Run y en Data, el relleno de los botones con el ratón
+   encima (`control`: 1,40:1 sobre el fondo y 1,25 a 3000 K), con todo
+   su texto en `text` (7,66:1 sobre él; el gris de las etiquetas se quedaría en 3,90). Trials y Trades
+   la marcan con una raya en `muted` (abajo). contrast.test.mjs lo mide. */
+.runinfo tr[data-help]:hover,
+.data-page .data-instrument tr:has(td):hover {
+  background: var(--control);
+}
+.runinfo tr[data-help]:hover > *,
+.data-page .data-instrument tr:has(td):hover > * {
+  color: var(--text);
+}
+.help-tip {
+  position: fixed;
+  z-index: 100;
+  max-width: 360px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+  pointer-events: none;
+  line-height: 1.4;
+}
+/* En varias columnas (help.ts, stuckTo y besideLists), cuando en una no cabe pegada a su
+   elemento. */
+.help-tip .help-content {
+  column-gap: 16px;
+  overflow: hidden;
+}
+/* Si no cabe ni así, en una columna con scroll (help.ts, setScrolling; Cayi, 2026-11-25): solo
+   entonces recoge el ratón, para que la rueda la desplace. La barra, fina y en el gris de los
+   textos secundarios sobre el recuadro (contrast.test.mjs), siempre a la vista mientras haya
+   scroll; y al pie, mientras queda texto por debajo, un degradado al color del recuadro, sobre lo
+   escrito y no sobre la barra (`--help-bar`, su ancho). */
+.help-tip.help-scrolls {
+  pointer-events: auto;
+}
+.help-tip.help-scrolls .help-content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+}
+.help-tip .help-fade {
+  position: absolute;
+  right: calc(10px + var(--help-bar, 0px));
+  bottom: 10px;
+  left: 10px;
+  height: 28px;
+  background: linear-gradient(to bottom, transparent, var(--surface));
+  pointer-events: none;
+}
+/* El título de la ficha, mayor que todo lo demás. */
+.help-tip .help-content > b:first-child {
+  font-size: 16px;
+}
+.help-tip p,
+.help-body p {
+  margin: 4px 0 0;
+}
+/* Una ficha con el esquema (docs/panel.md, "Las fichas de ayuda"): cada bloque con filas, una
+   tarjeta (un borde: el fondo es el del recuadro) con su cabecera en negrita y un filete
+   debajo; las etiquetas, en una rejilla común a todas las tarjetas, en seminegrita; el
+   "Ojo", la primera tarjeta, con una barra ámbar a la izquierda. */
+.help-tip .help-rows,
+.help-body .help-rows {
+  display: grid;
+  grid-template-columns: fit-content(40%) 1fr;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+.help-tip .help-block,
+.help-body .help-block {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  gap: 4px 12px;
+  padding: 5px 8px 6px;
+  background: var(--background);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  break-inside: avoid;
+}
+/* Un bloque de un solo párrafo (su título a la izquierda, como una fila; Hold return): sin
+   tarjeta, pero alineado con el texto de las tarjetas. */
+.help-tip .help-block:has(> .help-block-label),
+.help-body .help-block:has(> .help-block-label) {
+  padding: 0 9px;
+  background: none;
+  border: none;
+}
+.help-tip .help-block-title,
+.help-body .help-block-title,
+.help-tip .help-wide,
+.help-body .help-wide {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.help-tip .help-block-title,
+.help-body .help-block-title {
+  margin-bottom: 4px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--control);
+}
+.help-tip .help-block-title,
+.help-body .help-block-title,
+.help-tip .help-block-label,
+.help-body .help-block-label,
+.help-tip .help-warn,
+.help-body .help-warn {
+  font-weight: bold;
+}
+.help-tip .help-block > span:not([lang]),
+.help-body .help-block > span:not([lang]) {
+  font-weight: 600;
+}
+/* Un filete fino entre las filas de una tarjeta (no tras la última), en medio de sus 8 px de
+   aire: 4 de `row-gap` encima, el filete y 3 de relleno debajo (Cayi, 2026-11-25). La etiqueta se
+   alarga sobre el canal (12 px) para que el filete sea uno solo. Decorativo: `buttonOn`, más
+   marcado que el borde de la tarjeta (contrast.test.mjs). */
+.help-tip .help-block > .help-rule,
+.help-body .help-block > .help-rule {
+  padding-top: 3px;
+  border-top: 1px solid var(--buttonOn);
+}
+.help-tip .help-block > .help-rule.help-row-label,
+.help-body .help-block > .help-rule.help-row-label {
+  margin-right: -12px;
+  padding-right: 12px;
+}
+/* Una tarjeta estirada hasta el pie de su columna (help.ts, fillColumns), con su texto arriba. */
+.help-tip .help-filled {
+  box-sizing: border-box;
+  align-content: start;
+}
+/* En una fila con categoría, la negrita es la categoría (al principio del significado: "fills:
+   compras…"); el símbolo va en redonda. En cada fila, una sola cosa en negrita (Cayi, B2'). */
+.help-tip .help-block > span.help-has-category,
+.help-body .help-block > span.help-has-category {
+  font-weight: normal;
+}
+.help-tip .help-category,
+.help-body .help-category {
+  font-weight: bold;
+}
+.help-tip .help-related,
+.help-body .help-related {
+  color: var(--muted);
+}
+.help-tip code,
+.help-body code {
+  color: var(--muted);
+  /* Un nombre del código no se parte con guion. */
+  hyphens: manual;
+}
+.help-tip .glossary,
+.help-body .glossary {
+  margin-top: 8px;
+  padding: 5px 8px 6px;
+  background: var(--background);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  color: var(--muted);
+}
+.help-tip .glossary span,
+.help-body .glossary span {
+  display: block;
+  margin-bottom: 3px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--control);
+  color: var(--text);
+  font-weight: bold;
+  /* El título del glosario, sin justificar ni guiones. */
+  text-align: start;
+  hyphens: manual;
+}
+.help-tip .help-block:has(> .help-warn),
+.help-body .help-block:has(> .help-warn) {
+  padding-left: 6px;
+  border-left: 3px solid var(--helpWarn);
+}
+.help-tip .help-warn,
+.help-body .help-warn {
+  color: var(--helpWarn);
+}
+/* Cayi, 2026-11-25 ("dejan demasiado margen izquierdo"): una tarjeta de una sola etiqueta y un
+   párrafo (hoy solo el Ojo; Incluye y Se ve no son tarjetas) no deja vacía la columna de las
+   etiquetas: la etiqueta, arriba como título, y el texto debajo, a todo el ancho de la tarjeta,
+   con el margen lateral de las demás. */
+.help-tip .help-block:has(> .help-warn) > span,
+.help-body .help-block:has(> .help-warn) > span {
+  grid-column: 1 / -1;
+}
+/* Justificado (Cayi, 2026-11-25: "podeis justificar el texto? todo el texto de ayuda?"; y
+   Fi-8b = a): los párrafos (también los de las fichas aún sin reescribir), el texto del Ojo y el
+   glosario, justificados y con guiones (van en lang="es", help.ts); la última línea, a la
+   izquierda. Las explicaciones de las filas no: en su columna estrecha, justificadas abrían
+   ríos ("fills: compras (blancos) y ventas"). Tampoco los títulos, las cabeceras de tarjeta ni
+   las etiquetas. Sin partir palabras de menos de 6 letras, ni dejar menos de 3 delante del guion
+   o de 2 detrás. */
+.help-tip p,
+.help-body p,
+.help-tip .help-block:has(> .help-warn) > span[lang]:not(.help-row-label),
+.help-body .help-block:has(> .help-warn) > span[lang]:not(.help-row-label),
+.help-tip .glossary,
+.help-body .glossary {
+  text-align: justify;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 2;
+}
+
+/* Con la ayuda al pulsar (Help on hover apagada), una pestaña no la abre: sin el cursor con ?. */
+.help-on-click .dv-tab [data-help],
+.help-on-click .dv-tab[data-help] {
+  cursor: pointer;
+}
+
+/* El botón ? (la lista de los controles) y el menú de opciones ⚙ (options.ts), a la derecha del
+   header. Flex y no en línea: así no le suma el alto de una línea de texto al ⚙ (ni al header). */
+.site-tools .options {
+  position: relative;
+  display: flex;
+}
+.options-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 90;
+  min-width: 12em;
+  padding: 4px 0;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+}
+.options-menu[hidden] {
+  display: none;
+}
+/* Con un panel maximizado, la cabecera no se ve, pero su menú sí (Alt+O). */
+.maximized .options-menu {
+  visibility: visible;
+}
+.options-menu .option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 12px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.options-menu .option:hover {
+  background: var(--border);
+}
+/* Un interruptor: la casilla y su texto lo cambian (options.ts). */
+.options-menu div.option {
+  cursor: default;
+}
+.options-menu .option-toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.options-menu input {
+  margin: 0;
+  accent-color: var(--checked);
+  cursor: pointer;
+}
+/* Los espacios de trabajo (workspacemenu.ts), debajo de las opciones: el selector, sus botones, lo
+   que pregunta y lo que dice el panel (en rojo, si algo salió mal). */
+.options-menu .workspace-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 22em;
+  margin-top: 4px;
+  padding: 8px 12px 4px;
+  border-top: 1px solid var(--border);
+}
+.options-menu .workspace-title {
+  color: var(--muted);
+}
+.options-menu .workspace-select {
+  max-width: none;
+  padding: 2px 0;
+  background: var(--background);
+  border-color: var(--control);
+}
+/* El elegido, en el gris de los controles y no en el del sistema (claro, con texto negro): con un
+   degradado, porque Chromium pinta encima su color de selección si es un fondo liso. */
+.options-menu .workspace-select option {
+  padding: 1px 6px;
+}
+.options-menu .workspace-select option:checked {
+  background: linear-gradient(var(--control), var(--control));
+  color: var(--text);
+}
+.options-menu .workspace-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.options-menu .workspace-button {
+  padding: 2px 7px;
+}
+.options-menu .workspace-button:disabled {
+  color: var(--muted);
+  background: none;
+  cursor: default;
+}
+.options-menu .workspace-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.options-menu .workspace-ask[hidden] {
+  display: none;
+}
+.options-menu .workspace-name {
+  padding: 2px 4px;
+  background: var(--background);
+  color: var(--text);
+  border: 1px solid var(--control);
+  border-radius: 3px;
+  font: inherit;
+  cursor: text;
+}
+.options-menu .workspace-message {
+  color: var(--muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.options-menu .workspace-message:empty {
+  display: none;
+}
+.options-menu .workspace-message.error {
+  color: var(--down);
+}
+/* Los parámetros de un indicador, en sus ajustes (fields.ts, studylegend.ts). Fuera de rango, en
+   rojo. */
+.study-popup .option-number {
+  width: 4.5em;
+  padding: 1px 4px;
+  background: var(--background);
+  color: var(--text);
+  border: 1px solid var(--control);
+  border-radius: 3px;
+  font: inherit;
+  cursor: text;
+}
+.options-menu .option-label {
+  flex: 1;
+}
+.study-popup .option-number.invalid {
+  border-color: var(--down);
+}
+/* Las partes que se ponen y se quitan (las medias del volumen), antes de sus números: la casilla
+   y su nombre detrás. */
+.study-popup .option-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  cursor: pointer;
+}
+.study-popup .option-toggle input {
+  margin: 0;
+  accent-color: var(--checked);
+  cursor: pointer;
+}
+/* Los colores de un indicador, debajo de sus números. La muestra elegida, rodeada por un anillo:
+   se ve por la forma, no solo por el color. */
+.study-popup .option-colors {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 12px;
+}
+.study-popup .option-caption {
+  min-width: 3.5em;
+  color: var(--muted);
+}
+.study-popup .swatch {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.study-popup .swatch[aria-checked="true"] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.study-popup .swatch:focus-visible {
+  outline: 2px dashed var(--muted);
+  outline-offset: 2px;
+}
+.study-popup .swatch[aria-checked="true"]:focus-visible {
+  outline-style: double;
+  outline-width: 4px;
+}
+/* Una opción de unas pocas (el periodo del TPO): botones como los de LOG y AUTO, con sus colores,
+   el elegido encendido (ese estado se mide en contrast.test.mjs, STATES). */
+.study-popup .option-choices {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 12px;
+}
+.study-popup .option-choices .option-caption {
+  margin-right: 2px;
+}
+.study-popup .choice {
+  padding: 1px 6px;
+  background: none;
+  color: var(--muted);
+  border: none;
+  border-radius: 3px;
+  font: inherit;
+  cursor: pointer;
+}
+.study-popup .choice:hover {
+  background: var(--border);
+  color: var(--text);
+}
+.study-popup .choice[aria-checked="true"] {
+  background: var(--control);
+  color: var(--text);
+}
+.study-popup .choice:focus-visible {
+  outline: 2px dashed var(--muted);
+}
+
+/* La vista de pruebas (trials.ts). Todo sobre el fondo de los paneles, también los recuadros, la
+   fila elegida y la del ratón (con rayas, no con otro fondo): el verde de lo que pasa no llega a
+   4,5:1 a 5000 K sobre nada más claro; la raya de la del ratón, en `muted`, como en Trades (Hd-23:
+   antes, en `control`, casi no se veía). Cada estado lleva símbolo y texto, nunca solo color. No
+   pasar el
+   listón es lo normal: gris; el rojo, para lo que bloquea y las liquidadas. Estrecha (un panel
+   junto a Run), la lista de familias pasa arriba y la tabla se desplaza en horizontal. */
+.trials {
+  overflow: auto;
+  box-sizing: border-box;
+  container-type: inline-size;
+}
+.trials .ok,
+.trials .can {
+  color: var(--up);
+}
+.trials .bad,
+.trials .cannot {
+  color: var(--down);
+}
+.trials .warn {
+  color: var(--sell);
+}
+.trials .info,
+.trials .wait {
+  color: var(--accentLight);
+}
+.trials .muted,
+.trials .path,
+.trials .frozen {
+  color: var(--muted);
+}
+.trials .sym {
+  font-family: "DejaVu Sans", "Noto Sans Symbols 2", sans-serif;
+}
+.trials-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.trials-head .path {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.trials button {
+  background: var(--border);
+  color: var(--text);
+  font: inherit;
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+.trials button:hover {
+  background: var(--control);
+}
+.trials-reload {
+  margin-left: auto;
+}
+.trials-empty,
+.trials-error {
+  padding: 12px;
+  color: var(--muted);
+}
+.trials-error {
+  color: var(--down);
+}
+.trials-main {
+  display: flex;
+  align-items: stretch;
+  min-height: calc(100% - 34px);
+}
+.trials-main aside {
+  width: 260px;
+  flex: none;
+  border-right: 1px solid var(--border);
+}
+.trials-main h4 {
+  margin: 10px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.trials-family,
+.trials-frozen {
+  padding: 6px 10px;
+  border-left: 3px solid transparent;
+}
+.trials-family {
+  cursor: pointer;
+}
+.trials-family:hover {
+  border-left-color: var(--muted);
+}
+.trials-family.sel {
+  border-left-color: var(--accentLight);
+}
+/* El nombre de la familia nunca se parte: si no cabe con su estado, el estado baja a la línea
+   siguiente (Cayi, Fn-3 = b, 2026-12-04). */
+.trials-family .top {
+  flex-wrap: wrap;
+}
+.trials-family .top .name {
+  white-space: nowrap;
+}
+.trials .top {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.trials .top .name {
+  font-weight: 600;
+  flex: 1;
+}
+.trials .sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+/* El medidor y su cifra, juntos: si no caben tras la M y sus papeles, bajan los dos. */
+.trials-family .dsr {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.trials-frozen .sub {
+  font-variant-numeric: tabular-nums;
+}
+.trials .gauge {
+  position: relative;
+  display: inline-block;
+  width: 80px;
+  height: 8px;
+  background: var(--control);
+  border-radius: 4px;
+}
+.trials .gauge i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: var(--level);
+}
+.trials .gauge.ok i {
+  background: var(--up);
+}
+.trials .gauge b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--text);
+}
+.trials-detail {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+}
+.trials-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+.trials-title .family-name {
+  font-size: 17px;
+  font-weight: 600;
+}
+.trials-title .big {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin-left: 8px;
+}
+.trials-title .small {
+  font-size: 12px;
+}
+/* Un estado más largo que el panel ("No trials with a result: 2 papers, never frozen") se parte. */
+.trials .badge {
+  display: inline-flex;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+}
+.trials .kpis {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  width: fit-content;
+}
+.trials .kpi {
+  padding: 5px 14px;
+  border-right: 1px solid var(--border);
+}
+.trials .kpi:last-child {
+  border-right: none;
+}
+.trials .kpi .v {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.trials .kpi .caption {
+  font-size: 12px;
+  color: var(--muted);
+}
+.trials-row2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+}
+.trials .panel {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+.trials-papers h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.trials .panel h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.trials .note {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+.trials-curve {
+  flex: 1 1 420px;
+  max-width: 620px;
+}
+.trials .curve-box {
+  position: relative;
+}
+.trials-curve svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.trials-curve text {
+  font-size: 11px;
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 3px;
+}
+.trials-curve line.grid {
+  stroke: var(--border);
+}
+.trials-curve polyline.dsr {
+  fill: none;
+  stroke: var(--up);
+  stroke-width: 2;
+}
+.trials-curve line.bar {
+  stroke: var(--sell);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+}
+.trials-curve text.bar,
+.trials-curve text.break {
+  fill: var(--sell);
+}
+.trials-curve line.m-now {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.trials-curve circle.m-now {
+  fill: var(--text);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.trials-curve text.m-now {
+  fill: var(--text);
+}
+.trials-curve line.m-freeze {
+  stroke: var(--accentLight);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+.trials-curve circle.m-freeze {
+  fill: var(--accentLight);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.trials-curve text.m-freeze {
+  fill: var(--accentLight);
+}
+.trials-curve circle.break {
+  fill: none;
+  stroke: var(--sell);
+  stroke-width: 2;
+}
+.trials-curve line.cursor {
+  stroke: var(--muted);
+}
+.trials .curve-hover {
+  position: absolute;
+  top: 10px;
+  pointer-events: none;
+  background: var(--background);
+  border: 1px solid var(--control);
+  border-radius: 3px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+  padding: 2px 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.trials-checks {
+  flex: 1 1 300px;
+  max-width: 460px;
+}
+.trials-checks ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.trials-checks li {
+  display: flex;
+  gap: 6px;
+  margin: 3px 0;
+  line-height: 1.35;
+}
+.trials-checks li .sym {
+  width: 12px;
+  flex: none;
+  text-align: center;
+}
+.trials .cmd {
+  margin: 8px 0 6px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+.trials .table-box {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+.trials-table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.trials-table th {
+  font-weight: normal;
+  color: var(--muted);
+  text-align: right;
+  padding: 3px 7px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.trials-table td {
+  padding: 3px 7px;
+  text-align: right;
+  white-space: nowrap;
+}
+.trials-table th:nth-child(-n + 4),
+.trials-table th:last-child,
+.trials-table .l {
+  text-align: left;
+}
+.trials-table tbody tr[data-run] {
+  cursor: pointer;
+}
+.trials-table tr:hover td {
+  box-shadow:
+    inset 0 -1px var(--muted),
+    inset 0 1px var(--muted);
+}
+.trials-table tr.sel td {
+  box-shadow:
+    inset 0 -1px var(--accentLight),
+    inset 0 1px var(--accentLight);
+}
+.trials-table tr.pending td {
+  color: var(--muted);
+  font-style: italic;
+}
+/* Los papeles, aparte y al final. Con muchos (más de unas 10 filas) se desplazan en su caja, con la
+   cabecera fija, para no alargar la familia; la raya de la cabecera, por sombra: con
+   `border-collapse`, el borde de una celda fija no la sigue. */
+.trials-papers {
+  margin-top: 16px;
+}
+.trials .trials-papers .table-box {
+  max-height: 250px;
+  overflow-y: auto;
+  margin-top: 6px;
+}
+.trials-papers th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  border-bottom: none;
+  box-shadow: inset 0 -1px var(--border);
+}
+.trials-papers .id {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.trials button.link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text);
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  text-decoration: underline dotted var(--muted);
+}
+.trials button.link:hover {
+  background: none;
+  color: var(--accentLight);
+}
+/* Estrecha: la lista de familias, arriba. */
+@container (max-width: 760px) {
+  .trials-main {
+    flex-direction: column;
+  }
+  .trials-main aside {
+    width: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* El panel de trades (trades.ts) y su tabla virtual (vtable.ts). Todo sobre el fondo de los
+   paneles, como la vista de pruebas: el verde de lo que gana no llega a 4,5:1 a 5000 K sobre nada
+   más claro, así que la fila elegida no lleva otro fondo, sino el borde cian del anillo que la marca
+   en el gráfico. La tabla ocupa lo que queda bajo la cabecera y desplaza sus filas, que miden
+   todas ROW_HEIGHT (22 px): con otra altura aquí, las filas se dibujarían fuera de su sitio. */
+.trades {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.trades .pos {
+  color: var(--up);
+}
+.trades .neg {
+  color: var(--down);
+}
+.trades .muted,
+.trades .unavailable {
+  color: var(--muted);
+}
+.trades-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.trades-views {
+  display: inline-flex;
+  gap: 2px;
+}
+.trades button,
+.trades select {
+  background: var(--border);
+  color: var(--text);
+  font: inherit;
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+/* Como los de la barra del run. */
+.trades button:hover {
+  background: var(--control);
+}
+.trades button.on {
+  background: var(--buttonOn);
+  color: var(--buttonOnText);
+  border-color: var(--buttonOn);
+}
+.trades button .count {
+  opacity: 0.8;
+}
+.trades-filters {
+  display: inline-flex;
+  gap: 10px;
+}
+.trades-totals {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-variant-numeric: tabular-nums;
+}
+.trades-notices .warning {
+  margin: 0;
+  padding: 3px 10px;
+  color: var(--sell);
+}
+.trades-error {
+  margin: 0;
+  color: var(--down);
+}
+.trades-pick {
+  padding: 0 10px;
+  min-height: 18px;
+  line-height: 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.vtable {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font:
+    12px ui-monospace,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+.vtable:focus-visible {
+  outline: 1px dashed var(--muted);
+  outline-offset: -1px;
+}
+.vt-head,
+.vt-row {
+  display: grid;
+  grid-template-columns: var(--vt-columns);
+  column-gap: 2ch;
+  padding: 0 10px;
+  width: max-content;
+  min-width: calc(100% - 20px);
+}
+.vt-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  line-height: 22px;
+}
+.vt-th[data-sort] {
+  cursor: pointer;
+}
+.vt-th[data-sort]:hover {
+  color: var(--text);
+}
+.vt-body {
+  position: relative;
+}
+.vt-row {
+  position: absolute;
+  left: 0;
+  box-sizing: border-box;
+  /* Hasta el borde derecho, como la cabecera: esta, en content-box, suma su relleno a
+     calc(100% - 20px); la fila lo lleva dentro. */
+  min-width: 100%;
+  height: 22px;
+  line-height: 20px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vt-row:hover {
+  border-color: var(--muted);
+}
+.vt-row.sel {
+  border-color: var(--ring);
+}
+.vt-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vt-cell.num,
+.vt-th.num {
+  text-align: right;
+}
+
+/* La página Data (datapage.ts): qué hay en el catálogo, una tabla por instrumento, en columnas que
+   caben a lo ancho. Sin colores propios: el aviso de un error al leer, en el rojo de los errores
+   de la barra; lo demás, texto y gris. */
+.data-page {
+  padding: 12px 16px 24px;
+}
+.data-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.data-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.data-reload {
+  padding: 2px 8px;
+  background: var(--border);
+  color: var(--text);
+  font: inherit;
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.data-reload:hover {
+  background: var(--control);
+}
+/* El ⧉ de Data (Hd-24, datapage.ts), tras ↻, como el de las barras de pestañas del Lab; su aviso
+   ("Copied N rows"), al lado y en gris. El botón, centrado en la línea y no en su base: es un
+   dibujo, sin texto. */
+.data-head button.copy {
+  align-self: center;
+}
+.data-head .data-notice {
+  color: var(--muted);
+}
+.data-page .muted {
+  color: var(--muted);
+}
+.data-page .data-error {
+  color: var(--down);
+  /* Un error lleva rutas y nombres de archivo sin espacios: que no ensanche su columna. */
+  overflow-wrap: anywhere;
+}
+.data-instruments {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr));
+  gap: 16px 32px;
+}
+.data-page .data-instrument h3 {
+  margin: 8px 0 6px;
+  font-size: 14px;
+}
+.data-page .data-instrument table {
+  border-collapse: collapse;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.data-page .data-instrument th,
+.data-page .data-instrument tr td {
+  padding: 2px 16px 2px 0;
+  text-align: left;
+  white-space: nowrap;
+}
+.data-page .data-instrument th {
+  font-weight: normal;
+  color: var(--muted);
+}
+
+/* El menú Multi Chart (Hd-28, main.ts, toggleMultiChart; maqueta en ronda-7/maquetas): una fila
+   por número de gráficos, con su número en muted y un botón por disposición, su dibujo en máscara
+   (multichart.ts, layoutIcon) como los iconos de las filas de los indicadores; con el ratón encima,
+   en text; la de ahora, encendida como un marco elegido (la pastilla gris con el borde magenta). */
+.study-popup.multichart .popup-title {
+  font-weight: normal;
+  color: var(--muted);
+}
+.study-popup .layout-rows {
+  display: grid;
+  gap: 4px;
+  padding: 2px 12px;
+}
+.study-popup .layout-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.study-popup .layout-count {
+  width: 1.2em;
+  color: var(--muted);
+}
+.study-popup button.layout-choice {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.study-popup button.layout-choice::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.study-popup button.layout-choice:hover,
+.study-popup button.layout-choice:focus-visible {
+  color: var(--text);
+  background: var(--border);
+}
+.study-popup button.layout-choice[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--border);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* La sección Chart (MC-0, chartsection.ts): arriba, la fila de controles (SECTION_ROW,
+   pageheight.ts); debajo, a la izquierda, el sitio de la barra de dibujo (DRAW_BAR) y el resto, la
+   rejilla de los gráficos. */
+.chart-section {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.section-row {
+  flex: none;
+  height: var(--section-row);
+  display: flex;
+  align-items: center;
+  gap: calc(6px + var(--air));
+  /* El botón de un marco lleva 4 de relleno: "1m", en la x común. */
+  padding: 0 var(--inset) 0 calc(var(--inset) - 4px);
+  border-bottom: 1px solid var(--border);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.section-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.draw-bar {
+  flex: none;
+  order: -1;
+  width: calc(36px + 2 * var(--air));
+  box-sizing: border-box;
+  border-right: 1px solid var(--border);
+  position: relative;
+}
+/* La barra de dibujo (drawing/bar.ts, barra-diseno.md §1): 44 px, con el aire, y botones de 34 (Cayi,
+   2026-12-28: "un poco más pequeños, para que quepa todo mejor"; antes, 38, como TradingView); si la página baja, se queda a la vista (sticky). Plegada («), una pestaña fina.
+   Para que sea sticky con la página, los contenedores de dockview que llevan la sección recortan
+   sin ser ellos los que se desplazan: con su `hidden` y su `auto` se pegaba a ellos, que no se
+   mueven, y se iba con la página. */
+.dock :is(.dv-split-view-container, .dv-view, .dv-groupview):has(.chart-section) {
+  /* biome-ignore lint/complexity/noImportantStyles: el `hidden` del grupo lo pone dockview en línea */
+  overflow: clip !important;
+}
+/* Nunca mide más que lo que se ve de la sección (el `max-height`, de bar.ts): si no cabe, sus
+   botones se desplazan por dentro (.draw-bar-scroll) y « se queda al pie. */
+.draw-bar-inner {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Con el borde de la derecha, los botones quedan centrados y en px enteros. */
+  padding-left: 1px;
+}
+/* Sin barra de scroll, que se comería los botones: que hay más lo dice el difuminado del borde (FADE,
+   drawing/barscroll.ts). Los rellenos y los huecos (con los del separador) dejan cada dibujo en un px
+   par de la ventana: a escala 1,5 cae en uno entero de la pantalla y sus líneas salen
+   limpias. */
+.draw-bar-scroll {
+  --above: 0px;
+  --below: 0px;
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: calc(3px + var(--air)) 0 2px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.draw-bar-scroll.more-above {
+  --above: 28px;
+}
+.draw-bar-scroll.more-below {
+  --below: 28px;
+}
+/* En el extremo, la rueda no pasa a la página. Solo si hay algo que desplazar: con la barra entera a
+   la vista, Chromium tampoco se la pasaría, y la rueda encima de ella no haría nada. */
+.draw-bar-scroll:is(.more-above, .more-below) {
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--above),
+    #000 calc(100% - var(--below)),
+    transparent
+  );
+}
+/* « y su margen, BAR_FOOT (drawing/barscroll.ts): solo el paso de aire. A 1280×720 la barra cabe entera
+   y le sobran unos 50 px. */
+.draw-fold {
+  margin-bottom: var(--air);
+}
+/* El anillo del foco (RING, drawing/barscroll.ts), pegado al botón: entre dos solo hay 2 px. */
+.draw-bar button:focus-visible {
+  outline-offset: 0;
+}
+.draw-bar.folded {
+  width: 12px;
+}
+.draw-bar-tab {
+  position: sticky;
+  top: 0;
+  width: 12px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  background: var(--border);
+  color: var(--text);
+  cursor: pointer;
+}
+.draw-bar.folded .draw-bar-inner,
+.draw-bar:not(.folded) .draw-bar-tab {
+  display: none;
+}
+.draw-group {
+  flex: none;
+  position: relative;
+}
+.draw-tool {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+/* El dibujo no cambia de color, así que el relleno es lo único que lo dice: el más claro. */
+.draw-tool:hover {
+  background: var(--control);
+}
+.draw-tool.on {
+  color: var(--accentLight);
+  background: var(--border);
+}
+.draw-more {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: none;
+  font-size: 9px;
+  line-height: 12px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.draw-more:hover {
+  color: var(--text);
+}
+.draw-separator {
+  flex: none;
+  width: 24px;
+  height: 1px;
+  margin: 4px 0 3px;
+  background: var(--border);
+}
+.draw-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+.draw-icon-fill {
+  fill: currentColor;
+}
+.draw-icon-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.draw-icon-area {
+  fill: currentColor;
+  opacity: 0.35;
+}
+.draw-icon-dot {
+  fill: currentColor;
+}
+.draw-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 240px;
+  max-height: calc(100vh - 12px);
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+}
+.draw-menu-title {
+  padding: 4px 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.draw-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.draw-menu-row:hover {
+  background: var(--border);
+}
+.draw-menu-name {
+  flex: 1;
+}
+.draw-menu-keys {
+  font-size: 12px;
+  color: var(--muted);
+}
+/* La barrita del seleccionado: arriba de la sección, sobre los gráficos. */
+.drawing-selected {
+  position: absolute;
+  /* Bajo la fila de la sección (SECTION_ROW), a 6 px. */
+  top: calc(var(--section-row) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+  font-size: 12px;
+}
+/* `hidden` no gana a un `display` de autor: sin esto, vacía, taparía la leyenda. */
+.drawing-selected[hidden] {
+  display: none;
+}
+.drawing-swatches {
+  display: flex;
+  gap: 3px;
+}
+.drawing-swatch {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--control);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.drawing-swatch.on {
+  outline: 2px solid var(--text);
+}
+/* La pregunta de Delete drawings…, junto a su botón. */
+.draw-confirm {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 320px;
+  padding: 8px;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+}
+.draw-confirm-buttons {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.section-grid {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+.section-cell {
+  position: relative;
+}
+/* El activo, con dos o más: un borde en el acento (Hd-4), por encima del lienzo y sin taparle el
+   ratón; el azul es el de los dibujos. */
+.chart-section.several .section-cell.active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--accent);
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* La fila de la sección (chartrow.ts): sus grupos, separados, y a la derecha cuál es el activo. */
+.chart-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row-group {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+.chart-which {
+  margin-left: auto;
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+/* Un gráfico de la sección no lleva tira de botones: su fila es la de la sección (MC-3). */
+.host.in-section .chart {
+  inset: 0;
+}
+/* FREE, en la esquina de abajo a la derecha del gráfico, sobre el eje de tiempo, solo mientras dura
+   su vista libre (controls.ts, freeButton). */
+.host button.chart-free {
+  position: absolute;
+  background: var(--panel);
+  font:
+    bold 11px ui-monospace,
+    monospace;
+  border: none;
+  border-radius: 3px;
+  padding: 1px 5px;
+  cursor: pointer;
+  right: 4px;
+  bottom: 4px;
+  z-index: 6;
+}
+
+/* La ✕ de cada gráfico, con dos o más (pricepanel.ts, closeChartButton), junto al eje de precios: solo
+   con el ratón en ese gráfico o con el foco, y en reposo ni tenue. Oculta, o dibujando, el ratón es de
+   lo que tiene debajo. */
+.host button.chart-close {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E");
+  position: absolute;
+  top: 4px;
+  z-index: 6;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: var(--background);
+  border: none;
+  border-radius: 4px;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+.host button.chart-close::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.host button.chart-close:focus-visible {
+  opacity: 1;
+  outline-color: var(--text);
+}
+@media (hover: hover) {
+  .chart-section:not(.drawing) .host:hover button.chart-close {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+/* Sin ratón, la del activo, como la de las pestañas. */
+@media (hover: none) {
+  .chart-section:not(.drawing) .section-cell.active button.chart-close {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.host button.chart-close:is(:hover, :focus-visible) {
+  background: var(--border);
+  color: var(--text);
+}
+
+/* Los dibujos (drawing/controller.ts). Lo que no se pudo pintar (Dib3: se guarda igual), abajo a
+   la izquierda del gráfico, sobre las velas, con el fondo del panel para leerse; su detalle, en el
+   title y en la ficha (drawings:skipped). */
+.drawing-notice {
+  position: absolute;
+  left: 4px;
+  bottom: 28px;
+  z-index: 6;
+  padding: 1px 6px;
+  font-size: 12px;
+  color: var(--sell);
+  background: var(--panel);
+  border-radius: 3px;
+}
+/* El editor del texto de un dibujo de texto o nota: donde lo pide la librería, encima del
+   gráfico. Intro lo guarda; Esc, no; Mayús+Intro, otra línea. */
+.drawing-text-editor {
+  position: absolute;
+  z-index: 20;
+  min-width: 160px;
+  font:
+    13px ui-sans-serif,
+    sans-serif;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  resize: both;
+}
+/* Otra pestaña cambió o borró el dibujo mientras se escribía: espera a Intro o a Esc. */
+.drawing-text-editor.conflict {
+  border: 2px solid var(--sell);
+}
+/* Sin un gráfico que lo pinte: suelto sobre la página, por debajo de los menús. */
+.drawing-text-editor.loose {
+  position: fixed;
+  left: 50%;
+  z-index: 40;
+  transform: translateX(-50%);
+}
+
+/* La caja largo/corto seleccionada: su ⚙ (cuenta, riesgo, apalancamiento y entrada) y su ficha,
+   con los números del servidor (drawing/position.ts), en la barrita del seleccionado. */
+.drawing-selected {
+  flex-wrap: wrap;
+  max-width: 560px;
+}
+/* Con varios gráficos, bajo la línea de sus ✕ (`.chart-close`: a 4 px, de 20), que taparía. Provisional:
+   en la ronda de los dibujos flotará junto a cada uno. */
+.chart-section.several .drawing-selected {
+  top: calc(var(--section-row) + 32px);
+}
+.drawing-box-fields {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.drawing-box-fields[hidden],
+.drawing-card[hidden] {
+  display: none;
+}
+.drawing-box-field {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  color: var(--muted);
+}
+.drawing-box-input {
+  width: 64px;
+}
+.drawing-card {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  color: var(--text);
+}
+.drawing-card-head {
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--drawing);
+}
+.drawing-card .warn {
+  color: var(--down);
+}
+
+/* Dibujando (main.ts, `drawing`: una herramienta o la regla, o un dibujo que se mueve), nada de lo
+   escrito sobre los gráficos de la sección se queda el ratón: ni la leyenda de ninguno, que además
+   se atenúa y no enciende su fondo, ni el aviso de los dibujos o FREE, atenuados igual, ni el logo de
+   TradingView. La barrita del seleccionado se oculta (main.ts); solo se ve al arrastrar un dibujo. */
+.chart-section.drawing .legend,
+.chart-section.drawing .drawing-notice,
+.chart-section.drawing .chart-free {
+  opacity: 0.55;
+}
+.chart-section.drawing .legend button,
+.chart-section.drawing .drawing-selected,
+.chart-section.drawing .drawing-notice,
+.chart-section.drawing .chart-free,
+.chart-section.drawing .tv-lightweight-charts a[href] {
+  pointer-events: none;
+}
+
+/* El logo de TradingView, en la última franja de cada gráfico, cede el sitio al nombre de esta si es
+   baja (stripFit, legendfit.ts): pegado al borde de abajo (la librería lo deja a 10 px) o, sin sitio
+   ni así, a la derecha. Siempre se ve y se pulsa (Csp-2 = a). */
+/* Su contorno, que lo separa de las velas, del color del fondo: la librería lo da fijo, en #131722. */
+.host a#tv-attr-logo[data-dark] {
+  --stroke: var(--background);
+}
+.host[data-logo="low"] a#tv-attr-logo {
+  bottom: 0;
+}
+.host[data-logo="aside"] a#tv-attr-logo {
+  right: 4px;
+  bottom: 0;
+  left: auto;
+}

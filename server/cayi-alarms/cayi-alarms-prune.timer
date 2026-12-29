@@ -1,0 +1,11 @@
+# Una poda al día. Persistent: si el servidor estaba apagado a esa hora, poda al arrancar.
+[Unit]
+Description=Prune the live alarms once a day
+
+[Timer]
+OnCalendar=*-*-* 03:40:00
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

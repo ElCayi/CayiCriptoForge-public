@@ -1,0 +1,32 @@
+# Las reglas oficiales de Hyperliquid para el perpetuo de BTC, con fecha: una fila por cambio.
+#
+# Un run se simula con la última fila en vigor el día (UTC) en que se lanza, aplicada a toda su
+# historia, y la apunta en su resultado (`rules`); la congelada sella la suya, y su banda y su
+# incubación simulan con esa (docs/backtest.md, "Las reglas de Hyperliquid, con fecha"). Está
+# fuera del hash del simulador: añadir una fila no para ninguna incubación.
+#
+# Cuando Hyperliquid cambia una regla se AÑADE una fila al final; las publicadas no se editan
+# (un test las fija), salvo `measured`, que se pone al día cada vez que se vuelve a comprobar.
+# - since: el día (UTC) desde el que rige.
+# - source: dónde lo dice Hyperliquid (https).
+# - measured: el último día en que se comprobó que la fila seguía rigiendo. Las comisiones, con
+#   `userFees.feeSchedule` (el nivel 0, no las tasas de una cuenta, que cambian con su volumen o
+#   su staking); el apalancamiento máximo y el lote (`szDecimals`), con `meta`.
+# - taker_fee y maker_fee: fracción del nocional (0.00045 es el 0,045 %), nivel 0.
+# - max_leverage: el de BTC, para posiciones de menos de 150M USD de nocional.
+# - maintenance_margin: la mitad del margen inicial al apalancamiento máximo, 1 / (2 × max).
+# - size_increment: el lote de BTC, entre comillas (una potencia de diez).
+# El lector (hl_rules.py) valida la tabla cada vez que la lee, y un run no arranca con una
+# tabla que no valga.
+
+# Comisiones desde el 5 de mayo de 2025; el máximo de 40x, desde marzo de 2025. Medida por
+# Mejora Continua (run 41) con `userFees.feeSchedule`, `meta` y cuatro capturas de Wayback.
+[[rules]]
+since = 2025-05-05
+source = "https://hyperliquid.gitbook.io/hyperliquid-docs/trading/fees"
+measured = 2026-12-10
+taker_fee = 0.00045
+maker_fee = 0.00015
+max_leverage = 40
+maintenance_margin = 0.0125
+size_increment = "0.00001"

@@ -1,0 +1,22 @@
+# Prueba del circuito sobre la historia larga: precios de BTCUSDT de Binance, costes y márgenes de
+# Hyperliquid.
+name = "sma-cross-btcusdt-1h"
+family = "sma-cross"
+
+[data]
+instrument = "BTCUSDT-PERP.BINANCE"
+bar = "1h"
+# Solo órdenes a mercado: basta con 1h. Con 1m tarda 3 min y da casi lo mismo (−89,50 % frente
+# a −89,44 %).
+execution_bar = "1h"
+start = "2020-01-01"
+end = "2026-11-01"
+
+[account]
+capital = 10000.0  # USDC
+leverage = 3.0     # Hyperliquid leverage setting: initial margin = notional / 3
+margin_mode = "cross"  # como sus ejecuciones anteriores; el defecto es isolated
+
+[strategy]
+path = "cayiforge.strategies.sma_cross:SmaCross"
+params = { fast = 20, slow = 50, exposure = 1.0 }

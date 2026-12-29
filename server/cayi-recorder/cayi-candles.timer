@@ -1,0 +1,12 @@
+# Una pasada cada 15 min, minuto y medio después de cerrarse la vela de 15m: ya está asentada, y el ciclo
+# de las alarmas (al segundo 5 de cada minuto) ha acabado. Sin Persistent=: tras un apagón, la siguiente
+# llega en 15 min como mucho y pide todo lo que falta. Sin azar, que se comería la gracia de su check.
+[Unit]
+Description=Record the Hyperliquid candles every 15 minutes
+
+[Timer]
+OnCalendar=*-*-* *:01/15:30
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

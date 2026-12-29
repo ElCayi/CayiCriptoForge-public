@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "run": "20261110-141220-grid-neutral-btcusdt-1a64",
+  "panel": {
+    "tf": "1h",
+    "layout": {
+      "grid": {
+        "root": {
+          "type": "branch",
+          "data": [
+            {
+              "type": "branch",
+              "data": [
+                {
+                  "type": "leaf",
+                  "data": {
+                    "views": ["price"],
+                    "activeView": "price",
+                    "id": "1"
+                  },
+                  "size": 699
+                },
+                {
+                  "type": "leaf",
+                  "data": {
+                    "views": ["equity"],
+                    "activeView": "equity",
+                    "id": "2"
+                  },
+                  "size": 260
+                }
+              ],
+              "size": 1280
+            },
+            {
+              "type": "leaf",
+              "data": {
+                "views": ["run", "trials"],
+                "activeView": "run",
+                "id": "3"
+              },
+              "size": 320
+            }
+          ],
+          "size": 959
+        },
+        "width": 1600,
+        "height": 959,
+        "orientation": "HORIZONTAL"
+      },
+      "panels": {
+        "price": {
+          "id": "price",
+          "contentComponent": "price",
+          "tabComponent": "help",
+          "title": "Price 1h"
+        },
+        "equity": {
+          "id": "equity",
+          "contentComponent": "equity",
+          "tabComponent": "help",
+          "title": "Equity"
+        },
+        "run": {
+          "id": "run",
+          "contentComponent": "run",
+          "tabComponent": "help",
+          "title": "Run"
+        },
+        "trials": {
+          "id": "trials",
+          "contentComponent": "trials",
+          "tabComponent": "help",
+          "title": "Trials"
+        }
+      },
+      "activeGroup": "1"
+    },
+    "charts": {
+      "price": {
+        "tf": "bar",
+        "cross": true,
+        "link": true,
+        "log": true,
+        "auto": true,
+        "folded": false,
+        "heights": {
+          "volume": 180,
+          "percentB": 60
+        }
+      }
+    },
+    "equity": {
+      "log": true,
+      "auto": true
+    }
+  },
+  "studies": {
+    "cayiforge:studies:volume:ema1:length:v1": 7,
+    "cayiforge:studies:volume:ema2:length:v1": 20,
+    "cayiforge:studies:volume:ema2:v1": false,
+    "cayiforge:studies:volume:ema1:color:v1": "cyan",
+    "cayiforge:studies:volume:up:color:v1": "sky",
+    "cayiforge:studies:volume:down:color:v1": "violet"
+  },
+  "helpOnHover": true
+}

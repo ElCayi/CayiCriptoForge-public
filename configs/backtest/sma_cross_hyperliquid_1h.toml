@@ -1,0 +1,18 @@
+# Prueba del circuito sobre los precios de Hyperliquid (solo los meses que su API ha servido
+# hasta ahora).
+name = "sma-cross-hl-1h"
+family = "sma-cross"
+
+[data]
+instrument = "BTC-USD-PERP.HYPERLIQUID"
+bar = "1h"
+execution_bar = "1h"  # sus velas de 1m solo cubren los últimos días
+
+[account]
+capital = 10000.0
+leverage = 3.0
+margin_mode = "cross"  # como sus ejecuciones anteriores; el defecto es isolated
+
+[strategy]
+path = "cayiforge.strategies.sma_cross:SmaCross"
+params = { fast = 20, slow = 50, exposure = 1.0 }

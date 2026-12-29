@@ -1,0 +1,78 @@
+{
+  "BTCUSDT": {
+    "2021-01-12": {
+      "source": "trades",
+      "why": "06:10: un solo minuto cortado (le faltan sus últimas operaciones), sin velas planas; lo señaló el testigo y lo confirmaron sus trades (Cayi, 2026-11-26, Bn-A 2)"
+    },
+    "2021-05-15": {
+      "source": "trades",
+      "why": "00:23, con un mínimo 71,60 $ más bajo: un solo minuto cortado (le faltan sus últimas operaciones), sin velas planas; lo señaló el testigo y lo confirmaron sus trades (Cayi, 2026-11-26, Bn-A 2)"
+    },
+    "2022-06-18": {
+      "source": "trades",
+      "why": "20:07: un solo minuto cortado (le faltan sus últimas operaciones), sin velas planas; lo señaló el testigo y lo confirmaron sus trades (Cayi, 2026-11-26, Bn-A 2)"
+    },
+    "2022-06-22": {
+      "source": "trades",
+      "why": "11:28: un solo minuto cortado (le faltan sus últimas operaciones), sin velas planas; lo señaló el testigo y lo confirmaron sus trades (Cayi, 2026-11-26, Bn-A 2)"
+    },
+    "2022-06-23": {
+      "source": "trades",
+      "why": "19:09, con un máximo 5,50 $ más alto: un solo minuto cortado (le faltan sus últimas operaciones), sin velas planas; lo señaló el testigo y lo confirmaron sus trades (Cayi, 2026-11-26, Bn-A 2)"
+    },
+    "2022-06-24": {
+      "source": "trades",
+      "why": "11:31: un solo minuto cortado (le faltan sus últimas operaciones), sin velas planas; lo señaló el testigo y lo confirmaron sus trades (Cayi, 2026-11-26, Bn-A 2)"
+    },
+    "2022-07-04": {
+      "source": "trades",
+      "why": "11:54: un solo minuto cortado (le faltan sus últimas operaciones), sin velas planas; lo señaló el testigo y lo confirmaron sus trades (Cayi, 2026-11-26, Bn-A 2)"
+    },
+    "2022-07-16": {
+      "source": "trades",
+      "why": "05:59: un solo minuto cortado (le faltan sus últimas operaciones), sin velas planas; lo señaló el testigo y lo confirmaron sus trades (Cayi, 2026-11-26, Bn-A 2)"
+    },
+    "2022-08-19": {
+      "source": "trades",
+      "why": "00:21: un solo minuto cortado (le faltan sus últimas operaciones), sin velas planas; lo señaló el testigo y lo confirmaron sus trades (Cayi, 2026-11-26, Bn-A 2)"
+    },
+    "2022-08-21": {
+      "source": "trades",
+      "why": "08:10, con un máximo 12 $ más alto: un solo minuto cortado (le faltan sus últimas operaciones), sin velas planas; lo señaló el testigo y lo confirmaron sus trades (Cayi, 2026-11-26, Bn-A 2)"
+    },
+    "2023-08-16": {
+      "source": "trades",
+      "why": "15:43, solo el volumen: un solo minuto cortado (le faltan sus últimas operaciones), sin velas planas; lo señaló el testigo y lo confirmaron sus trades (Cayi, 2026-11-26, Bn-A 2)"
+    },
+    "2023-11-10": {
+      "source": "klines",
+      "why": "15:06 a 16:45, minutos planos de volumen 0 (y cortados en los bordes) mientras el mercado operaba (Cayi, 2026-11-21, Pl-b y Pl-c; Mejora Continua, run 23); el diario de velas está bien, el mensual no"
+    },
+    "2024-10-28": {
+      "source": "trades",
+      "why": "19:59 a 21:14, minutos planos de volumen 0 (y cortados en los bordes) mientras el mercado operaba (Cayi, 2026-11-21, Pl-b y Pl-c; Mejora Continua, run 23); el diario de velas trae los mismos fallos que el mensual"
+    },
+    "2025-01-14": {
+      "source": "trades",
+      "why": "13:31 a 13:34, minutos planos de volumen 0 (y cortados en los bordes) mientras el mercado operaba (Cayi, 2026-11-21, Pl-b y Pl-c; Mejora Continua, run 23); el diario de velas trae los mismos fallos"
+    },
+    "2025-01-29": {
+      "source": "trades",
+      "why": "01:22 a 02:44, en 3 tramos, minutos planos de volumen 0 (y cortados en los bordes) mientras el mercado operaba (Cayi, 2026-11-21, Pl-b y Pl-c; Mejora Continua, run 23); el diario de velas trae los mismos fallos"
+    }
+  },
+  "BTCUSDC": {
+    "2024-10-28": {
+      "source": "trades",
+      "why": "19:59 a 21:14, minutos planos de volumen 0 (y cortados en los bordes) mientras el mercado operaba (Cayi, 2026-11-21, Pl-b y Pl-c; Mejora Continua, run 23); también en su diario de velas (Cayi, 2026-11-23, Pl-d-a)"
+    },
+    "2025-01-14": {
+      "source": "trades",
+      "why": "13:31 a 13:34 y 15:00 a 15:02, minutos planos de volumen 0 (y cortados en los bordes) mientras el mercado operaba (Cayi, 2026-11-21, Pl-b y Pl-c; Mejora Continua, run 23); también en su diario de velas (Pl-d-a)"
+    },
+    "2025-01-29": {
+      "source": "trades",
+      "why": "01:22 a 02:44, en 3 tramos, minutos planos de volumen 0 (y cortados en los bordes) mientras el mercado operaba (Cayi, 2026-11-21, Pl-b y Pl-c; Mejora Continua, run 23); también en su diario de velas (Pl-d-a)"
+    }
+  }
+}

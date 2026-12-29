@@ -1,0 +1,794 @@
+{
+  "version": 1,
+  "instruments": {
+    "BTCUSDT-PERP.BINANCE": {
+      "drawings": [
+        {
+          "id": "fx00",
+          "tool": "trend-line",
+          "points": [
+            {
+              "t": 1765000800000,
+              "price": 97000
+            },
+            {
+              "t": 1765036800000,
+              "price": 98500
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 2,
+            "lineStyle": "solid",
+            "textColor": "#2962ff",
+            "fontSize": 14,
+            "horzLabelsAlign": "center",
+            "vertLabelsAlign": "bottom"
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z"
+        },
+        {
+          "id": "fx01",
+          "tool": "ray",
+          "points": [
+            {
+              "t": 1765008000000,
+              "price": 96500
+            },
+            {
+              "t": 1765044000000,
+              "price": 97800
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 2,
+            "lineStyle": "solid",
+            "textColor": "#2962ff",
+            "fontSize": 14,
+            "horzLabelsAlign": "center",
+            "vertLabelsAlign": "bottom",
+            "extendRight": true
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z"
+        },
+        {
+          "id": "fx02",
+          "tool": "horizontal-line",
+          "points": [
+            {
+              "t": 1765018800000,
+              "price": 99000
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 2,
+            "lineStyle": "solid",
+            "textColor": "#2962ff",
+            "showPriceLabels": true
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z"
+        },
+        {
+          "id": "fx03",
+          "tool": "horizontal-ray",
+          "points": [
+            {
+              "t": 1765022400000,
+              "price": 95500
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 2,
+            "lineStyle": "solid",
+            "showPriceLabels": true
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z",
+          "locked": true
+        },
+        {
+          "id": "fx04",
+          "tool": "vertical-line",
+          "points": [
+            {
+              "t": 1765029600000,
+              "price": 97000
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 2,
+            "lineStyle": "solid",
+            "textColor": "#2962ff",
+            "showTime": true,
+            "extendLine": true
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z",
+          "hidden": true
+        },
+        {
+          "id": "fx05",
+          "tool": "parallel-channel",
+          "points": [
+            {
+              "t": 1765000800000,
+              "price": 96000
+            },
+            {
+              "t": 1765036800000,
+              "price": 97500
+            },
+            {
+              "t": 1765000800000,
+              "price": 95000
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 2,
+            "lineStyle": "solid",
+            "levels": [
+              {
+                "coeff": -0.25,
+                "color": "#2962ff",
+                "visible": false,
+                "width": 1,
+                "style": "solid"
+              },
+              {
+                "coeff": 0,
+                "color": "#2962ff",
+                "visible": true,
+                "width": 2,
+                "style": "solid"
+              },
+              {
+                "coeff": 0.25,
+                "color": "#2962ff",
+                "visible": false,
+                "width": 1,
+                "style": "solid"
+              },
+              {
+                "coeff": 0.5,
+                "color": "#2962ff",
+                "visible": true,
+                "width": 1,
+                "style": "dashed"
+              },
+              {
+                "coeff": 0.75,
+                "color": "#2962ff",
+                "visible": false,
+                "width": 1,
+                "style": "solid"
+              },
+              {
+                "coeff": 1,
+                "color": "#2962ff",
+                "visible": true,
+                "width": 2,
+                "style": "solid"
+              },
+              {
+                "coeff": 1.25,
+                "color": "#2962ff",
+                "visible": false,
+                "width": 1,
+                "style": "solid"
+              }
+            ],
+            "fillBackground": true,
+            "transparency": 80,
+            "textColor": "#2962ff",
+            "fontSize": 14,
+            "horzLabelsAlign": "left",
+            "vertLabelsAlign": "bottom"
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z"
+        },
+        {
+          "id": "fx06",
+          "tool": "fib-retracement",
+          "points": [
+            {
+              "t": 1765004400000,
+              "price": 95800
+            },
+            {
+              "t": 1765033200000,
+              "price": 98900
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 2,
+            "lineStyle": "solid",
+            "levels": [
+              {
+                "coeff": 0,
+                "color": "#808080",
+                "visible": true
+              },
+              {
+                "coeff": 0.236,
+                "color": "#f23645",
+                "visible": true
+              },
+              {
+                "coeff": 0.382,
+                "color": "#ff9800",
+                "visible": true
+              },
+              {
+                "coeff": 0.5,
+                "color": "#4caf50",
+                "visible": true
+              },
+              {
+                "coeff": 0.618,
+                "color": "#089981",
+                "visible": true
+              },
+              {
+                "coeff": 0.786,
+                "color": "#00bcd4",
+                "visible": true
+              },
+              {
+                "coeff": 1,
+                "color": "#808080",
+                "visible": true
+              },
+              {
+                "coeff": 1.618,
+                "color": "#2962ff",
+                "visible": true
+              },
+              {
+                "coeff": 2.618,
+                "color": "#f23645",
+                "visible": true
+              },
+              {
+                "coeff": 3.618,
+                "color": "#9c27b0",
+                "visible": true
+              },
+              {
+                "coeff": 4.236,
+                "color": "#e91e63",
+                "visible": true
+              },
+              {
+                "coeff": 1.272,
+                "color": "#ff9800",
+                "visible": false
+              },
+              {
+                "coeff": 1.414,
+                "color": "#f23645",
+                "visible": false
+              },
+              {
+                "coeff": 2.272,
+                "color": "#ff9800",
+                "visible": false
+              },
+              {
+                "coeff": 2.414,
+                "color": "#4caf50",
+                "visible": false
+              },
+              {
+                "coeff": 2,
+                "color": "#089981",
+                "visible": false
+              },
+              {
+                "coeff": 3,
+                "color": "#00bcd4",
+                "visible": false
+              },
+              {
+                "coeff": 3.272,
+                "color": "#808080",
+                "visible": false
+              },
+              {
+                "coeff": 3.414,
+                "color": "#2962ff",
+                "visible": false
+              },
+              {
+                "coeff": 4,
+                "color": "#f23645",
+                "visible": false
+              },
+              {
+                "coeff": 4.272,
+                "color": "#9c27b0",
+                "visible": false
+              },
+              {
+                "coeff": 4.414,
+                "color": "#e91e63",
+                "visible": false
+              },
+              {
+                "coeff": 4.618,
+                "color": "#ff9800",
+                "visible": false
+              },
+              {
+                "coeff": 4.764,
+                "color": "#089981",
+                "visible": false
+              }
+            ],
+            "fillBackground": true,
+            "transparency": 80
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z"
+        },
+        {
+          "id": "fx07",
+          "tool": "trend-based-fib-extension",
+          "points": [
+            {
+              "t": 1765004400000,
+              "price": 95800
+            },
+            {
+              "t": 1765018800000,
+              "price": 98000
+            },
+            {
+              "t": 1765029600000,
+              "price": 96800
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 2,
+            "lineStyle": "solid",
+            "levels": [
+              {
+                "coeff": 0,
+                "color": "#808080",
+                "visible": true
+              },
+              {
+                "coeff": 0.236,
+                "color": "#f23645",
+                "visible": true
+              },
+              {
+                "coeff": 0.382,
+                "color": "#ff9800",
+                "visible": true
+              },
+              {
+                "coeff": 0.5,
+                "color": "#4caf50",
+                "visible": true
+              },
+              {
+                "coeff": 0.618,
+                "color": "#089981",
+                "visible": true
+              },
+              {
+                "coeff": 0.786,
+                "color": "#00bcd4",
+                "visible": true
+              },
+              {
+                "coeff": 1,
+                "color": "#808080",
+                "visible": true
+              },
+              {
+                "coeff": 1.618,
+                "color": "#2962ff",
+                "visible": true
+              },
+              {
+                "coeff": 2.618,
+                "color": "#f23645",
+                "visible": true
+              },
+              {
+                "coeff": 3.618,
+                "color": "#9c27b0",
+                "visible": true
+              },
+              {
+                "coeff": 4.236,
+                "color": "#e91e63",
+                "visible": true
+              },
+              {
+                "coeff": 1.272,
+                "color": "#ff9800",
+                "visible": false
+              },
+              {
+                "coeff": 1.414,
+                "color": "#f23645",
+                "visible": false
+              },
+              {
+                "coeff": 2.272,
+                "color": "#ff9800",
+                "visible": false
+              },
+              {
+                "coeff": 2.414,
+                "color": "#4caf50",
+                "visible": false
+              },
+              {
+                "coeff": 2,
+                "color": "#089981",
+                "visible": false
+              },
+              {
+                "coeff": 3,
+                "color": "#00bcd4",
+                "visible": false
+              },
+              {
+                "coeff": 3.272,
+                "color": "#808080",
+                "visible": false
+              },
+              {
+                "coeff": 3.414,
+                "color": "#2962ff",
+                "visible": false
+              },
+              {
+                "coeff": 4,
+                "color": "#f23645",
+                "visible": false
+              },
+              {
+                "coeff": 4.272,
+                "color": "#9c27b0",
+                "visible": false
+              },
+              {
+                "coeff": 4.414,
+                "color": "#e91e63",
+                "visible": false
+              },
+              {
+                "coeff": 4.618,
+                "color": "#ff9800",
+                "visible": false
+              },
+              {
+                "coeff": 4.764,
+                "color": "#089981",
+                "visible": false
+              }
+            ],
+            "fillBackground": true,
+            "transparency": 80
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z"
+        },
+        {
+          "id": "fx08",
+          "tool": "long-position",
+          "points": [
+            {
+              "t": 1765011600000,
+              "price": 97300
+            },
+            {
+              "t": 1765054800000,
+              "price": 97300
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 1,
+            "lineStyle": "solid",
+            "textColor": "#ffffff",
+            "fontSize": 12,
+            "stopColor": "#f23645",
+            "stopTransparency": 80,
+            "targetColor": "#089981",
+            "targetTransparency": 80,
+            "showPriceLabels": true,
+            "accountSize": 1000,
+            "riskPercent": 25,
+            "lotSize": 1,
+            "riskDisplayMode": "percents",
+            "leverage": 10000,
+            "qtyPrecision": "default",
+            "stopLevel": 973,
+            "profitLevel": 1946
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z",
+          "position": {
+            "account": 1000,
+            "risk": 1,
+            "leverage": 10,
+            "entryType": "market"
+          }
+        },
+        {
+          "id": "fx09",
+          "tool": "short-position",
+          "points": [
+            {
+              "t": 1765015200000,
+              "price": 97250
+            },
+            {
+              "t": 1765058400000,
+              "price": 97250
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 1,
+            "lineStyle": "solid",
+            "textColor": "#ffffff",
+            "fontSize": 12,
+            "stopColor": "#f23645",
+            "stopTransparency": 80,
+            "targetColor": "#089981",
+            "targetTransparency": 80,
+            "showPriceLabels": true,
+            "accountSize": 1000,
+            "riskPercent": 25,
+            "lotSize": 1,
+            "riskDisplayMode": "percents",
+            "leverage": 10000,
+            "qtyPrecision": "default",
+            "stopLevel": 2920,
+            "profitLevel": 1945
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z",
+          "position": {
+            "account": 1000,
+            "risk": 1,
+            "leverage": 25,
+            "entryType": "limit"
+          }
+        },
+        {
+          "id": "fx10",
+          "tool": "position-forecast",
+          "points": [
+            {
+              "t": 1765008000000,
+              "price": 96900
+            },
+            {
+              "t": 1765026000000,
+              "price": 98100
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 2,
+            "lineStyle": "solid",
+            "transparency": 10,
+            "sourceTextColor": "#ffffff",
+            "sourceBackColor": "#2962FF",
+            "sourceStrokeColor": "#2962FF",
+            "targetTextColor": "#ffffff",
+            "targetBackColor": "#2962FF",
+            "targetStrokeColor": "#2962FF",
+            "successTextColor": "#ffffff",
+            "successBackground": "#4caf50",
+            "failureTextColor": "#ffffff",
+            "failureBackground": "#F23645"
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z"
+        },
+        {
+          "id": "fx11",
+          "tool": "date-and-price-range",
+          "points": [
+            {
+              "t": 1765011600000,
+              "price": 96700
+            },
+            {
+              "t": 1765040400000,
+              "price": 98300
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 2,
+            "lineStyle": "solid",
+            "fillBackground": true,
+            "backgroundColor": "#2962ff",
+            "transparency": 85,
+            "textColor": "#ffffff",
+            "fontSize": 12,
+            "customTextColor": "#2962ff",
+            "customTextSize": 12
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z"
+        },
+        {
+          "id": "fx12",
+          "tool": "rectangle",
+          "points": [
+            {
+              "t": 1765015200000,
+              "price": 97100
+            },
+            {
+              "t": 1765033200000,
+              "price": 97900
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 2,
+            "lineStyle": "solid",
+            "fillBackground": true,
+            "backgroundColor": "#9c27b0",
+            "transparency": 50,
+            "rectMiddleLine": {
+              "visible": false,
+              "color": "#9c27b0",
+              "width": 1,
+              "style": "dashed"
+            }
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z",
+          "run": "20261110-141220-grid-neutral-btcusdt-1a64"
+        },
+        {
+          "id": "fx13",
+          "tool": "path",
+          "points": [
+            {
+              "t": 1765000800000,
+              "price": 96000
+            },
+            {
+              "t": 1765011600000,
+              "price": 97000
+            },
+            {
+              "t": 1765022400000,
+              "price": 96500
+            },
+            {
+              "t": 1765033200000,
+              "price": 97800
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 2,
+            "lineStyle": "solid",
+            "leftEnd": 0,
+            "rightEnd": 1
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z"
+        },
+        {
+          "id": "fx14",
+          "tool": "text",
+          "points": [
+            {
+              "t": 1765018800000,
+              "price": 98700
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 1,
+            "lineStyle": "solid",
+            "fontSize": 14,
+            "fillBackground": false,
+            "backgroundColor": "#2962ff",
+            "transparency": 75,
+            "drawBorder": false,
+            "borderColor": "#707070",
+            "wordWrap": false,
+            "wordWrapWidth": 200
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z",
+          "text": "fixture text"
+        },
+        {
+          "id": "fx15",
+          "tool": "pin",
+          "points": [
+            {
+              "t": 1765026000000,
+              "price": 96200
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 1,
+            "lineStyle": "solid",
+            "textColor": "#dbdbdb",
+            "fontSize": 14,
+            "fillBackground": true,
+            "backgroundColor": "#2e2e2e",
+            "transparency": 0,
+            "drawBorder": false,
+            "borderColor": "#4a4a4a"
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z",
+          "text": "fixture note"
+        },
+        {
+          "id": "fx16",
+          "tool": "price-label",
+          "points": [
+            {
+              "t": 1765033200000,
+              "price": 97750
+            }
+          ],
+          "style": {
+            "color": "#5b9dff",
+            "width": 1,
+            "lineStyle": "solid",
+            "textColor": "#ffffff",
+            "fontSize": 14,
+            "backgroundColor": "#2962ff",
+            "borderColor": "#2962ff",
+            "transparency": 0
+          },
+          "author": "cayi",
+          "created_at": "2026-12-18T10:00:00.000Z",
+          "updated_at": "2026-12-18T10:00:00.000Z"
+        }
+      ],
+      "joins": {
+        "day": [1765065600]
+      }
+    }
+  }
+}

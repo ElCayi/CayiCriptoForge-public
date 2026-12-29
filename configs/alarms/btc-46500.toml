@@ -1,0 +1,12 @@
+# Ejemplo: avisa cuando BTC llega a 46.500 en Hyperliquid, en velas de 1m. Es el de la receta de
+# docs/alarmas.md ("Probarla sobre la historia"): del 7 al 9 de diciembre de 2026, BTC rondaba
+# ese precio y suena. Lo demás, como btc-100k.toml.
+name = "btc-46500"
+
+[data]
+instrument = "BTC-USD-PERP.HYPERLIQUID"
+bar = "1m"
+
+[alarm]
+path = "cayiforge.alarms.price:PriceLevel"
+params = { level = 46500.0 }

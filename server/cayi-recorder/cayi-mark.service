@@ -1,0 +1,85 @@
+# Graba sin parar el mark, el oráculo y los demás precios de BTC de Hyperliquid (README.md, al lado). Lo
+# que no se graba en su momento no existe: arranca con el servidor y systemd lo vigila.
+[Unit]
+Description=Record the Hyperliquid BTC mark price (CayiCriptoForge)
+Wants=network-online.target
+After=network-online.target
+# Que systemd nunca se canse de relanzarlo, falle lo que falle.
+StartLimitIntervalSec=0
+
+[Service]
+# Avisa al estar listo (READY=1) y cada 10 s mientras su bucle siga vivo (WATCHDOG=1).
+Type=notify
+NotifyAccess=main
+WatchdogSec=60
+Restart=always
+RestartSec=10
+# SIGTERM, solo a él: así acaba de sellar la hora, y sale. Con el de fábrica le llegaría también al gzip
+# que la comprime.
+KillMode=mixed
+TimeoutStopSec=60
+User=hl-mark
+Group=hl-mark
+ExecStart=/opt/cayi-recorder/current/cayi-recorder mark --dir /var/lib/hl-recorder
+# La URL de su check: la lee systemd, como root (root:root 0600), y solo la ve esta unidad. El archivo
+# está siempre, o no arrancaría: vacío es "sin ping".
+LoadCredential=healthcheck-url:/etc/cayi-recorder/mark-healthcheck-url
+# Escribe en marks/ y marks-tmp/, que son suyas; la carpeta de arriba es de root. Una sola ruta, a
+# propósito: cada una sería un montaje, y enlaza de una a otra; entre dos montajes, link() falla con
+# EXDEV y no sellaría nada. Lo de las velas, que es de otro usuario, de solo lectura.
+ReadWritePaths=/var/lib/hl-recorder
+ReadOnlyPaths=/var/lib/hl-recorder/candles /var/lib/hl-recorder/funding /var/lib/hl-recorder/meta
+ReadOnlyPaths=/var/lib/hl-recorder/fees /var/lib/hl-recorder/tmp
+# Lo que graba lo lee ops para llevarlo al PC: son datos públicos de mercado.
+UMask=0022
+# Con una sola CPU: aquí se apunta la hora a la que llega cada precio: por delante de todo lo
+# demás (el ciclo de las alarmas lleva 50, y las velas, `idle`). Usa menos del 1 %.
+CPUWeight=500
+IOWeight=500
+# Medido: 7 MB en marcha y 14 al sellar la hora más grande posible (README.md). Sin MemoryHigh=, que
+# frena a quien lo pasa, y aquí retrasaría la hora de llegada.
+MemoryMax=48M
+# Los techos son de RAM: con swap en el servidor, sin esto seguiría en ella en vez de toparse con
+# MemoryMax.
+MemorySwapMax=0
+TasksMax=32
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+# /dev/shm es de todos los servicios y sirve para esquivar MemoryDenyWriteExecute= (systemd.exec(5));
+# /run/dbus, para pedirle cosas al resto del sistema. Nada de aquí los usa. /run/systemd/resolve no se
+# puede cerrar: /etc/resolv.conf es un enlace a esa carpeta, y se quedaría sin DNS.
+InaccessiblePaths=-/dev/shm -/run/dbus
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+# IPv4 e IPv6 para Hyperliquid y Healthchecks; AF_UNIX, para hablar con systemd (sd_notify) y con sus
+# hijos (openssl y gzip), y por si la resolución de nombres pasa por un socket local.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Internet sí, pero nada de dentro (como server/cayi-alarms/cayi-alarms-fetch.service, con el porqué).
+IPAddressDeny=localhost link-local multicast 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 fc00::/7
+IPAddressAllow=127.0.0.53
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+PrivateUsers=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+[Install]
+WantedBy=multi-user.target

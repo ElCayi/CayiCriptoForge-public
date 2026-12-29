@@ -1,0 +1,76 @@
+# Una pasada del grabador de Hyperliquid: velas, funding, reglas y comisiones (README.md, al lado). La
+# lanza cayi-candles.timer cada 15 min; a mano, systemctl start cayi-candles.service.
+[Unit]
+Description=Record the Hyperliquid BTC candles, funding, rules and fees (CayiCriptoForge)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=hl-candles
+Group=hl-candles
+ExecStart=/opt/cayi-recorder/current/cayi-recorder candles --dir /var/lib/hl-recorder
+# Las URL de sus dos checks: el de las velas y el del resto. Las lee systemd, como root (root:root
+# 0600), y solo las ve esta unidad. Los archivos están siempre, o no arrancaría: vacío es "sin ping".
+LoadCredential=healthcheck-url:/etc/cayi-recorder/candles-healthcheck-url
+LoadCredential=healthcheck-url-extras:/etc/cayi-recorder/extras-healthcheck-url
+# El binario acaba antes de 14 min; esto lo corta si se cuelga de otra forma, antes de la pasada
+# siguiente.
+TimeoutStartSec=870
+# Escribe en candles/, funding/, meta/, fees/ y tmp/, que son suyas; la carpeta de arriba es de root.
+# Una sola ruta, a propósito: cada una sería un montaje, y enlaza de tmp/ a las demás; entre dos
+# montajes, link() falla con EXDEV y no sellaría nada. Lo del mark, que es de otro usuario, de solo
+# lectura.
+ReadWritePaths=/var/lib/hl-recorder
+ReadOnlyPaths=/var/lib/hl-recorder/marks /var/lib/hl-recorder/marks-tmp
+# Lo que graba lo lee ops para llevarlo al PC: son datos públicos de mercado.
+UMask=0022
+# Con una sola CPU: el mark apunta la hora a la que llega cada precio. Con `idle`, esto solo
+# corre cuando nadie más la quiere, y quien despierta se la quita en el acto. No tiene prisa: usa medio
+# segundo de CPU por pasada.
+CPUWeight=idle
+IOWeight=10
+# Medido: 7 MB en una pasada normal y 23 con la peor respuesta posible (README.md).
+MemoryHigh=48M
+MemoryMax=64M
+# Los techos son de RAM: con swap en el servidor, sin esto seguiría en ella en vez de toparse con
+# MemoryMax.
+MemorySwapMax=0
+TasksMax=16
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+# /dev/shm es de todos los servicios y sirve para esquivar MemoryDenyWriteExecute= (systemd.exec(5));
+# /run/dbus, para pedirle cosas al resto del sistema. Nada de aquí los usa. /run/systemd/resolve no se
+# puede cerrar: /etc/resolv.conf es un enlace a esa carpeta, y se quedaría sin DNS.
+InaccessiblePaths=-/dev/shm -/run/dbus
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+# IPv4 e IPv6 para la API y Healthchecks; AF_UNIX, por si la resolución de nombres pasa por un socket
+# local, y para hablar con sus hijos.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Internet sí, pero nada de dentro (como server/cayi-alarms/cayi-alarms-fetch.service, con el porqué).
+IPAddressDeny=localhost link-local multicast 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 fc00::/7
+IPAddressAllow=127.0.0.53
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+PrivateUsers=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources

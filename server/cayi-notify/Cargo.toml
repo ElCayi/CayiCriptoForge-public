@@ -1,0 +1,19 @@
+[package]
+name = "cayi-notify"
+version = "0.1.0"
+edition = "2024"
+# File::lock llegó en la 1.89; se compila con el rustc de la nixpkgs del flake.
+rust-version = "1.89"
+publish = false
+
+[dependencies]
+# Solo `serde_json::Value`, con sus features por defecto: nunca `raw_value` ni ninguna otra
+# (README.md, "Dependencias"). La versión, exacta; subirla sigue la receta del README.
+serde_json = "=1.0.157"
+
+# Sin `strip`: con el build de nixpkgs no surtía efecto (README, "Construirlo").
+[profile.release]
+lto = true
+codegen-units = 1
+# Sin `panic = "abort"`: un fallo en el hilo del correo se llevaría por delante a Telegram
+# (`mailer::start`).

@@ -1,0 +1,12 @@
+# La hora la pone setup.sh (--reboot-at), en la de Madrid: el reinicio de unattended-upgrades va con
+# la del servidor, UTC, y no seguiría el cambio de verano. Sin Persistent=: si el servidor estaba
+# apagado a esa hora, espera a la siguiente. Con una hora entre las 02:00 y las 02:59, el domingo de
+# marzo en que esa hora no existe se la salta, y en octubre corre una vez (medido con systemd 257).
+[Unit]
+Description=When the server may reboot into a new kernel (CayiCriptoForge)
+
+[Timer]
+OnCalendar=*-*-* @REBOOT_AT@:00 Europe/Madrid
+
+[Install]
+WantedBy=timers.target

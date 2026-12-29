@@ -1,0 +1,11 @@
+# La vuelta atrás de un cambio de sshd que ninguna conexión nueva ha confirmado (sshd-undo.sh).
+[Unit]
+Description=Undo an sshd change that no new connection confirmed (CayiCriptoForge)
+After=ssh.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /var/lib/cayi-host/sshd-undo/undo.sh
+Restart=on-failure
+RestartSec=30

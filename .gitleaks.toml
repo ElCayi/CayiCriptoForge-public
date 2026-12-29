@@ -1,0 +1,90 @@
+# gitleaks (scripts/check.sh): sus reglas y, encima, las de la clave de la API wallet de
+# Hyperliquid, que las suyas no ven en HYPERLIQUID_PK=0x... (server/bot.env.example).
+[extend]
+useDefault = true
+
+# Una clave privada EVM es un número de 32 bytes: 64 hex. Con 0x delante, venga donde venga. Los
+# hashes de transacción tienen la misma forma: si uno acaba en un test, va a .gitleaksignore.
+[[rules]]
+id = "evm-private-key-0x"
+description = "EVM private key (0x and 64 hex digits)"
+regex = '''\b0x[0-9a-fA-F]{64}\b'''
+entropy = 3
+keywords = ["0x"]
+
+# Sin 0x, solo si lo que se asigna se llama como una clave: los hashes sha256 de uv.lock también
+# son 64 hex.
+[[rules]]
+id = "evm-private-key-assigned"
+description = "64 hex digits assigned to something named like a private key"
+regex = '''(?i)(?:pk|priv|secret|seed|signer|mnemonic)[\w.-]*["']?\s*[:=]\s*["']?([0-9a-f]{64})\b'''
+secretGroup = 1
+entropy = 3
+keywords = ["pk", "priv", "secret", "seed", "signer", "mnemonic"]
+
+# La URL de un badge de Healthchecks.io deja ver el estado de los checks a quien la tenga
+# (panel/health.py, CAYIFORGE_HEALTHCHECKS_BADGE): vive en el entorno (secretspec.toml la declara),
+# nunca en el repo. Las dos formas de hc/api/urls.py: /badge/<clave>/<firma de 8>[-2]… y
+# /b/<estados>/<uuid>…
+[[rules]]
+id = "healthchecks-badge-url"
+description = "Healthchecks.io badge URL (private: it shows the state of the checks)"
+regex = '''healthchecks\.io/(?:badge/[\w-]+/[\w-]{8}|b/\d/[0-9a-fA-F-]{36})'''
+keywords = ["healthchecks.io"]
+
+# La clave falsa de tests/test_panel_health.py, que no es de nadie.
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''/badge/0f1e2d3c-fake-4b5a-badge-key0secret9/''']
+
+# El registro de pruebas va a la rama `registro` (scripts/snapshot-registry.sh), y cada `result`
+# lleva su `trial_key` y su `codeless_key`, sha256 que generic-api-key toma por claves (se llaman
+# "key" y su entropía pasa de 3,5). Se deja pasar solo esa forma y solo para esa regla: el resto del registro
+# se sigue revisando con todas. Una huella por resultado, así que .gitleaksignore no serviría.
+[[allowlists]]
+description = "trial_key and codeless_key of the trials registry: sha256 of a trial, not secrets"
+targetRules = ["generic-api-key"]
+regexTarget = "match"
+regexes = ['''(?:trial|codeless)_key": "[0-9a-f]{64}"''']
+
+# El token de un bot de Telegram (`<id del bot>:AA` y 33 más), venga donde venga: suelto en una
+# receta, en `token = …` o dentro de la URL de la API, donde la regla de gitleaks no lo ve. Y la
+# URL de un check de Healthchecks.io (server/cayi-notify/scripts/healthcheck.sh): quien la tiene
+# puede fingir que todo va bien. Sus dos formas: /<uuid> y /<clave de ping>/<slug>.
+[[rules]]
+id = "telegram-bot-token-anywhere"
+description = "Telegram bot token (bot id, a colon, AA and 33 more)"
+# Sin \b al final: un token puede acabar en - o _, y ahí \b no corta.
+regex = '''\b[0-9]{6,12}:AA[A-Za-z0-9_-]{33}(?:[^A-Za-z0-9_-]|$)'''
+keywords = [":aa"]
+
+[[rules]]
+id = "telegram-api-url-with-token"
+description = "Telegram Bot API URL with a token in it"
+regex = '''api\.telegram\.org/bot[0-9]+:[A-Za-z0-9_-]+'''
+keywords = ["api.telegram.org/bot"]
+
+[[rules]]
+id = "healthchecks-ping-url"
+description = "Healthchecks.io ping URL (private: whoever has it can say all is well)"
+regex = '''(?i)hc-ping\.com/(?:[0-9a-fA-F-]{36}|[A-Za-z0-9_-]{22}/[A-Za-z0-9_-]+)'''
+keywords = ["hc-ping.com"]
+
+# El uuid falso de tests/test_hl_recorder.py y tests/test_server_scripts.py, que no es de nadie.
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''hc-ping\.com/0f5c2a6e-1b2c-4d3e-8f90-123456789abc''']
+
+# Una dirección EVM (0x y 40 hex) dice quién es quién en la cadena: ninguna de verdad
+# va al repo (el repartidor tampoco las deja salir). Pasan la falsa
+# de los tests de cayi-notify, que no es de nadie (0x y ab12 diez veces), y lo que no es una
+# dirección: con 64 hex es una clave o un hash (la regla de arriba), y \b corta si siguen más hex.
+[[rules]]
+id = "evm-address"
+description = "EVM address (0x and 40 hex digits): whose it is, is private (Priv-1)"
+regex = '''(?i)\b0x[0-9a-f]{40}\b'''
+keywords = ["0x"]
+
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''(?i)\b0x(?:ab12){10}\b''']

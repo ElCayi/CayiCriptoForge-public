@@ -1,0 +1,21 @@
+# Grid neutral aritmético para validar la máquina de órdenes límite (no es una estrategia real).
+name = "grid-neutral-btcusdt"
+family = "grid-neutral"
+
+[data]
+instrument = "BTCUSDT-PERP.BINANCE"
+bar = "1m"            # el grid reacciona a cada minuto: reintenta lo pendiente y vigila el stop
+execution_bar = "1m"
+start = "2024-09-01"
+end = "2024-10-01"
+
+[account]
+capital = 1000.0      # USDC
+leverage = 3.0
+margin_mode = "isolated"
+
+[strategy]
+path = "cayiforge.strategies.grid_neutral:GridNeutral"
+# Rango: mínimo y máximo de los 30 días previos a start (los fija resolve_params y quedan en
+# config.json). Para al cerrar a más de stop_k pasos fuera del rango.
+params = { levels = 20, range_days = 30, stop_k = 1.0 }

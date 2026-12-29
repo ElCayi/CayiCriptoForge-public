@@ -1,0 +1,15 @@
+# Con otra versión de pnpm que la de packageManager, avisar y seguir. Por defecto, pnpm descarga
+# esa versión y la ejecuta: en NixOS no arranca (medido) y es otro camino por el que entra código.
+pmOnFail: warn
+
+# Espera de 7 días (en minutos) antes de aceptar una versión nueva, como uv (README, sección del
+# lockfile): vite y sus plugins corren con el usuario de quien desarrolla.
+minimumReleaseAge: 10080
+
+# Que ningún paquete llegue con menos garantías de quién lo publicó que sus versiones anteriores
+# (por ejemplo, sin la procedencia de una publicación de confianza que sí tenían): así suelen
+# delatarse las versiones de una cuenta robada en el registro público de paquetes. Si salta, pnpm
+# install falla con su nombre, y se mira a mano antes de aceptarlo. La excepción, con su versión
+# exacta (paquete@1.2.3) en trustPolicyExclude y consultada con Cayi; nunca trustPolicy: off ni
+# trustPolicyIgnoreAfter, que la apagan o la relajan para todos los paquetes.
+trustPolicy: no-downgrade

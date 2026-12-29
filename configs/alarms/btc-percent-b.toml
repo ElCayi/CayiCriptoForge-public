@@ -1,0 +1,14 @@
+# Ejemplo: avisa cuando el cierre sale de las bandas de Bollinger, en velas de 15m de Hyperliquid
+# (docs/alarmas.md). El %B es el mismo que pinta el panel.
+name = "btc-percent-b"
+
+[data]
+instrument = "BTC-USD-PERP.HYPERLIQUID"
+bar = "15m"
+
+[alarm]
+path = "cayiforge.alarms.bollinger:PercentB"
+params = { length = 20, mult = 2.0 }   # los de fábrica del estudio %B del panel
+# "cross" (por defecto): above_upper cuando el %B pasa de <= 1 a > 1 y below_lower cuando pasa de
+# >= 0 a < 0. "while": en cada vela con el %B fuera.
+trigger = "cross"

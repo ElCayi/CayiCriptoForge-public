@@ -1,0 +1,94 @@
+[project]
+name = "cayiforge"
+version = "0.1.0"
+description = "Investigación, backtest y trading en vivo en Hyperliquid con NautilusTrader"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "nautilus_trader==1.231.0",
+    "pandas>=3.1,<3.2",  # subir de versión menor es a propósito, junto con pandas-stubs
+    "pyarrow",
+    "plotly",
+]
+
+[dependency-groups]
+# Solo el panel (src/cayiforge/panel/); el bot en live no lo instala: `uv sync --frozen
+# --no-default-groups`.
+panel = [
+    "fastapi",
+    "uvicorn",
+]
+dev = [
+    "basedpyright==1.39.8",  # la versión del basedpyright de nixpkgs (flake.nix, scripts/check.sh)
+    "httpx2",  # TestClient de FastAPI
+    "pandas-stubs==3.1.0.261029",  # la versión menor de pandas (3.1)
+    "pytest",
+    "ruff==0.17.3",  # la versión del ruff de nixpkgs (flake.nix, scripts/check.sh)
+]
+
+[tool.uv]
+# Grupos y no extras: este paquete no se publica, y así `uv sync --frozen` lo instala todo
+# sin flags.
+default-groups = ["dev", "panel"]
+# Espera de 7 días antes de aceptar cualquier versión nueva: los paquetes comprometidos suelen
+# retirarse en horas o días (litellm, oct-2026, robó credenciales durante 1 h 44 min), y 7 días
+# habrían evitado 8 de cada 10 incidentes estudiados
+# (https://blog.yossarian.net/2025/11/21/We-should-all-be-using-dependency-cooldowns).
+# Excepciones: README, sección del lockfile.
+exclude-newer = "1 week"
+# Un uv más antiguo no entiende la espera relativa (llegó en la 0.9.17; `= false` por paquete, en
+# la 0.9.25) o podía dejar en el lock archivos subidos después del corte (arreglado en la 0.12.12).
+required-version = ">=0.12.12"
+
+[build-system]
+# Fijado: hace la rueda que se instala en el servidor, y corre en el PC. No está en uv.lock.
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cayiforge"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "scripts", "server/hl-recorder"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "D", "ANN"]
+# Las funciones privadas (_x) ya quedan fuera: pydocstyle solo exige docstring en lo público.
+ignore = [
+    "D105",  # métodos mágicos: Python ya fija qué hacen
+    "D107",  # __init__: se documenta la clase, no su constructor
+    "D401",  # "modo imperativo" según la gramática inglesa; aquí el resumen es "Construye…"
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.per-file-ignores]
+# Un test se explica con su nombre; los docstrings que haya siguen debiendo tener buen formato.
+"tests/**" = ["D1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Cada test saltado dice por qué (sin catálogo local, el oráculo del grid se salta). Las del
+# oráculo marcadas `oracle` (minutos) no corren salvo que se pidan: `pytest -m oracle` (o
+# `-m ''`, todo). Tampoco las `slow`, que esperan minutos de reloj: `pytest -m slow`.
+addopts = "-rs -m 'not oracle and not slow'"
+markers = [
+  "oracle: el oráculo del grid entero, a mano (tests/test_grid.py)",
+  "slow: espera minutos de reloj de verdad, a mano (tests/test_cayi_recorder_mark.py)",
+]
+# Lo que un test deja en tmp_path se borra si pasa: /tmp es RAM en esta máquina, y cada check.sh
+# dejaba allí unos 600 MB. Lo de los que fallan se queda, para mirarlo.
+tmp_path_retention_policy = "failed"
+# lock_age.py es una herramienta del repo (check.sh), no del paquete: no entra en el wheel. El
+# grabador del servidor tampoco: corre allí con el Python del sistema, sin cayiforge.
+pythonpath = ["scripts", "server/hl-recorder"]
+# Aviso que lanza Nautilus 1.231.0 en cada backtest, no nuestro código.
+filterwarnings = ["ignore:Timestamp.utcnow is deprecated"]
+
+[tool.basedpyright]
+include = ["src", "tests", "scripts", "server"]
+# Los tests de lock_age y del grabador los importan (como pythonpath de pytest).
+extraPaths = ["scripts", "server/hl-recorder"]
+typeCheckingMode = "standard"

@@ -1,0 +1,108 @@
+{
+  "version": 2,
+  "run": "20261110-141220-grid-neutral-btcusdt-1a64",
+  "panel": {
+    "tf": "1h",
+    "layout": {
+      "grid": {
+        "root": {
+          "type": "branch",
+          "data": [
+            {
+              "type": "leaf",
+              "data": {
+                "views": ["price", "equity", "trades"],
+                "activeView": "price",
+                "id": "1"
+              },
+              "size": 1280
+            },
+            {
+              "type": "leaf",
+              "data": {
+                "views": ["run", "trials"],
+                "activeView": "run",
+                "id": "2"
+              },
+              "size": 320
+            }
+          ],
+          "size": 901
+        },
+        "width": 1600,
+        "height": 901,
+        "orientation": "HORIZONTAL"
+      },
+      "panels": {
+        "price": {
+          "id": "price",
+          "contentComponent": "price",
+          "tabComponent": "help",
+          "params": {
+            "tf": "1h"
+          },
+          "title": "Chart"
+        },
+        "equity": {
+          "id": "equity",
+          "contentComponent": "equity",
+          "tabComponent": "help",
+          "title": "Equity"
+        },
+        "trades": {
+          "id": "trades",
+          "contentComponent": "trades",
+          "tabComponent": "help",
+          "title": "Trades"
+        },
+        "run": {
+          "id": "run",
+          "contentComponent": "run",
+          "tabComponent": "help",
+          "title": "Run"
+        },
+        "trials": {
+          "id": "trials",
+          "contentComponent": "trials",
+          "tabComponent": "help",
+          "title": "Trials"
+        }
+      },
+      "activeGroup": "1"
+    },
+    "charts": {
+      "price": {
+        "cross": true,
+        "link": true,
+        "log": true,
+        "auto": true,
+        "legend": "open",
+        "tf": "1h"
+      },
+      "price-2": {
+        "cross": true,
+        "link": true,
+        "log": true,
+        "auto": true,
+        "legend": "collapsed",
+        "folded": true,
+        "tf": "4h"
+      }
+    },
+    "equity": {
+      "log": true,
+      "auto": true
+    },
+    "known": ["price", "equity", "run", "trials", "trades"],
+    "runUnfolded": false,
+    "section": {
+      "layout": "2-columns",
+      "order": ["price", "price-2"],
+      "sizes": [[0.5, 0.5]],
+      "active": "price"
+    }
+  },
+  "studies": {},
+  "helpOnHover": true,
+  "id": "317e1db6-232c-41fc-9e52-4e15d9d7225e"
+}

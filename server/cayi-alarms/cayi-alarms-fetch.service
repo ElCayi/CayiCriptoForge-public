@@ -1,0 +1,74 @@
+# Pide a Hyperliquid las velas que necesita el vivo y las deja tal cual en seen/; además, el ping
+# de Healthchecks del ciclo anterior del vivo (fetch.sh; docs/servidor.md, "Las alarmas"). Es la
+# única unidad de las alarmas con red. La lanza cayi-alarms.service antes de cada ciclo
+# (Requires= y After=); a mano: systemctl start cayi-alarms-fetch.service.
+[Unit]
+Description=Fetch Hyperliquid candles for the live alarms (CayiCriptoForge)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Su propio usuario: lo que tiene red no puede tocar el estado del vivo ni la bandeja. Su grupo
+# es el del vivo, para leer live/want/ y live/last-cycle, y para que el vivo lea lo que deja en seen/.
+User=cayi-alarms-fetch
+Group=cayi-alarms
+ExecStart=/opt/cayi-alarms/current/fetch.sh /var/lib/cayi-alarms
+# La URL del check de Healthchecks del vivo: la lee systemd, como root (/etc/cayi-alarms es de
+# root, 0700), y solo la ve esta unidad. Vacía, no hay ping.
+LoadCredential=healthcheck-url:/etc/cayi-alarms/healthcheck-url
+# Solo escribe en seen/; el resto del sistema, de solo lectura (ProtectSystem=strict).
+ReadWritePaths=/var/lib/cayi-alarms/seen
+UMask=0027
+# fetch.sh no empieza otro par pasados 30 s; esto corta si algo se cuelga de otra forma.
+TimeoutStartSec=50s
+CPUWeight=50
+IOWeight=50
+# bash, curl y gzip: unos pocos MB (medido en el contenedor, docs/servidor.md).
+MemoryHigh=48M
+MemoryMax=64M
+# Los techos son de RAM: con un swapfile en el servidor, sin esto el servicio seguiría en swap
+# en vez de toparse con MemoryMax (docs/servidor.md, puesta a punto).
+MemorySwapMax=0
+TasksMax=16
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+# /dev/shm es de todos los servicios, también con PrivateDevices= y PrivateIPC=, y sirve para
+# esquivar MemoryDenyWriteExecute= (systemd.exec(5)). Nada de aquí lo usa.
+InaccessiblePaths=-/dev/shm
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+# IPv4 e IPv6 para la API y Healthchecks; AF_UNIX, por si la resolución de nombres pasa por un
+# socket local.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Internet sí, pero nada de dentro: ni 127.0.0.1, ni redes privadas, ni los metadatos del proveedor
+# (169.254.169.254). La IP pública del propio servidor no está en la lista: la unidad llega a lo que
+# escuche en todas las direcciones. Volver a mirarlo cuando entre otro servicio. Sin lista de IPs
+# permitidas, porque la API está tras una CDN. 127.0.0.53 es el DNS de systemd-resolved; con otro
+# DNS en una red negada, install.sh se niega y dice cuál añadir. Que se aplica de verdad lo
+# comprueba jails.sh en el servidor.
+IPAddressDeny=localhost link-local multicast 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 fc00::/7
+IPAddressAllow=127.0.0.53
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+PrivateUsers=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources

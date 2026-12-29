@@ -1,0 +1,64 @@
+# Poda lo de más de 90 días de la bandeja de las alarmas y los temporales del vivo (live.prune).
+# seen/ no: es de cayi-alarms-fetch.service, que la poda él. La lanza cayi-alarms-prune.timer.
+[Unit]
+Description=Prune what the live alarms keep for more than 90 days (CayiCriptoForge)
+
+[Service]
+Type=oneshot
+User=cayi-alarms
+Group=cayi-alarms
+Environment=PYTHONDONTWRITEBYTECODE=1
+# Espera a que acabe el ciclo en marcha (el mismo flock).
+ExecStart=/opt/cayi-alarms/current/venv/bin/python -I -m cayiforge.alarms prune \
+  --state /var/lib/cayi-alarms --skip-seen
+# Como en cayi-alarms.service: la raíz es de root, y dentro solo live/ y outbox/alarms/ son suyas.
+ReadWritePaths=/var/lib/cayi-alarms
+ReadOnlyPaths=/var/lib/cayi-alarms/seen
+InaccessiblePaths=/var/lib/cayi-alarms/state
+UMask=0027
+TimeoutStartSec=10min
+CPUWeight=20
+IOWeight=20
+# Los del vivo: carga lo mismo.
+MemoryHigh=768M
+MemoryMax=1G
+# Los techos son de RAM: con un swapfile en el servidor, sin esto el servicio seguiría en swap
+# en vez de toparse con MemoryMax (docs/servidor.md, puesta a punto).
+MemorySwapMax=0
+TasksMax=32
+
+# Sin red ni sockets, como cayi-alarms.service (allí, el porqué).
+PrivateNetwork=yes
+IPAddressDeny=any
+RestrictAddressFamilies=none
+InaccessiblePaths=-/run/dbus -/run/systemd/resolve
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+PrivateUsers=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallFilter=~io_uring_setup io_uring_enter io_uring_register
+# OpenBLAS (el de numpy) pide con mbind() dónde poner sus búferes al cargar; sin él, SIGSYS
+# (medido en el contenedor). Solo da una preferencia de memoria NUMA: no abre nada.
+SystemCallFilter=mbind

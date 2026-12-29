@@ -1,0 +1,80 @@
+# El repartidor: lleva a Telegram, y al correo si hay cuenta, los sobres de outbox/ y apunta lo
+# entregado en state/ (server/cayi-notify/README.md). Siempre encendido; el token, la cuenta de
+# correo y la URL de su check los leen solo sus scripts, de sus credenciales.
+[Unit]
+Description=cayi-notify: delivers the alarm envelopes to Telegram (CayiCriptoForge)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=cayi-notify
+Group=cayi-notify
+# Lee la bandeja (outbox/alarms/, del grupo del vivo, 0750 y sobres 0640); no escribe en ella.
+SupplementaryGroups=cayi-alarms
+ExecStart=/opt/cayi-alarms/current/bin/cayi-notify run --routes /etc/cayi-notify/routes.json
+# El token del bot y la URL de su check: los lee systemd, como root (root:root 0600), y solo los
+# ve esta unidad, en $CREDENTIALS_DIRECTORY. Sin el token no arranca.
+LoadCredential=telegram-token:/etc/cayi-notify/telegram-token
+LoadCredential=healthcheck-url:/etc/cayi-notify/healthcheck-url
+# La cuenta de correo. El archivo está siempre, o la unidad no arrancaría: vacío es "sin correo".
+LoadCredential=email:/etc/cayi-notify/email
+Restart=always
+RestartSec=10
+# Solo escribe en state/, que es suyo (0700): sus marcas no las toca nadie más.
+ReadWritePaths=/var/lib/cayi-alarms/state
+# El grupo del vivo le dejaría leer también esto, que no necesita.
+InaccessiblePaths=/var/lib/cayi-alarms/live /var/lib/cayi-alarms/seen
+UMask=0077
+CPUWeight=100
+IOWeight=100
+# El binario, unos MB más lo que recuerda de cada sobre de la bandeja (con 130 000, 47 MiB de
+# pico; server/cayi-notify/README.md, "Memoria"); cada llamada a Telegram, bash y curl.
+MemoryHigh=128M
+MemoryMax=192M
+# Los techos son de RAM: con un swapfile en el servidor, sin esto el servicio seguiría en swap
+# en vez de toparse con MemoryMax (docs/servidor.md, puesta a punto).
+MemorySwapMax=0
+# Telegram y el correo a la vez: dos hilos y, cada uno, bash, curl (con otro hilo para el DNS), sus
+# filtros y dos hilos que los leen: unas 20 tareas. Con 16, un correo en marcha podía dejar a
+# Telegram sin poder lanzar su script.
+TasksMax=32
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+# /dev/shm es de todos los servicios, también con PrivateDevices= y PrivateIPC=, y sirve para
+# esquivar MemoryDenyWriteExecute= (systemd.exec(5)). Nada de aquí lo usa.
+InaccessiblePaths=-/dev/shm
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+# Sus scripts hablan con Telegram y Healthchecks; AF_UNIX, por si la resolución de nombres pasa
+# por un socket local.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Internet sí, pero nada de dentro (como cayi-alarms-fetch.service, con el porqué).
+IPAddressDeny=localhost link-local multicast 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 fc00::/7
+IPAddressAllow=127.0.0.53
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+PrivateUsers=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+[Install]
+WantedBy=multi-user.target

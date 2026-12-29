@@ -1,0 +1,12 @@
+# Reinicia el servidor solo si hace falta: hay un núcleo nuevo sin arrancar. El archivo lo crea el
+# paquete unattended-upgrades de Debian (/etc/kernel/postinst.d/unattended-upgrades) cada vez que se
+# instala un núcleo, y nadie más; /run se vacía al arrancar, así que no puede repetirse.
+[Unit]
+Description=Reboot into a new kernel, only if one is waiting (CayiCriptoForge)
+ConditionPathExists=/run/reboot-required
+# Si justo entonces se están instalando actualizaciones, espera a que acaben.
+After=apt-daily.service apt-daily-upgrade.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl reboot

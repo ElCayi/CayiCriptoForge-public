@@ -1,0 +1,12 @@
+# Un ciclo del vivo cada minuto, a los :05 s: la vela de 1m ya cerró y la API la da. Si un ciclo
+# no ha acabado, systemd no lanza otro encima. Sin Persistent: un minuto perdido no se recupera
+# lanzando otro; lo hace el ciclo siguiente desde su cursor.
+[Unit]
+Description=Run the live alarms every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:05
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

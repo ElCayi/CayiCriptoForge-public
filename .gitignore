@@ -1,0 +1,56 @@
+# Proyectos de referencia (repos git aparte, solo como inspiración)
+/old-research/
+/old-prod/
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Nix / direnv
+.direnv/
+result
+result-*
+
+# Datos y catálogo de Nautilus, nunca se commitean. Binance se vuelve a bajar; lo de Hyperliquid
+# que salió de la ventana de su API, no (su copia: docs/datos.md, "Copia de seguridad"). /data
+# sin barra final: con ella git solo ignora directorios, y en un worktree data/ es un symlink.
+/data
+/catalog/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Secretos y archivos generados por worktree
+.env.local
+.env.worktree
+.direnv
+
+# Ajustes personales de Claude Code (no se comparten)
+.claude/settings.local.json
+
+# Resultados de backtest (python -m cayiforge.backtest); sin barra final, como /data
+/runs
+# Los papeles (backtest/paper.py): una carpeta por papel, junto al registro de pruebas
+/paper
+# Salida de cada repetición de una alarma en el Lab (alarms/lab.py), junto al registro de pruebas
+/alarm-runs
+
+# Registro de pruebas (backtest/trials.py), común a todos los worktrees: vive en el principal. Su
+# foto va a la rama `registro` (scripts/snapshot-registry.sh), nunca a este árbol.
+/trials
+
+# Lo que guarda el panel (panel/shelves.py), común a todos los worktrees: vive en el principal.
+# Su foto, también en `registro`.
+/workspaces
+/drawings
+/drawings-journal
+
+# Estado y coordinación de carriles y departamentos (docs/equipo.md).
+# Es un repo git propio para que `git clean -X`/`-xdf` no lo borre (solo -ff lo haría).
+/estado-coordinacion/
+
+# El almacén de pnpm que crea el sandbox en la raíz del proyecto (no alcanza el de ~/.local/share).
+.pnpm-store/

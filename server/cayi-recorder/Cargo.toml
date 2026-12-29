@@ -1,0 +1,16 @@
+[package]
+name = "cayi-recorder"
+version = "0.1.0"
+edition = "2024"
+# File::try_lock llegó en la 1.89; se compila con el rustc de la nixpkgs del flake.
+rust-version = "1.89"
+publish = false
+
+[dependencies]
+# La misma versión que cayi-notify, y lo mismo: solo `serde_json::Value`, sin features. Se suben
+# juntas, con la receta de su README.
+serde_json = "=1.0.157"
+
+[profile.release]
+lto = true
+codegen-units = 1

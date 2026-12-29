@@ -1,0 +1,26 @@
+# panel-demo, familia de demostración que nunca se congela (docs/backtest.md, "Familias de
+# demostración"): un grid en isolated que la liquidación backstop se lleva en el flash crash de
+# Binance del 2024-12-05 22:29 UTC (mínimo 90 200). Enseña un forfeit positivo (previsto,
+# ≈ +87,2) en la línea "Forfeit (liquidated rows − forfeit = Liquidation loss)" de la tabla de
+# lotes (el rótulo, pendiente de Cayi: Fr-1, docs/panel.md). Se lanza una vez.
+name = "panel-demo-backstop"
+family = "panel-demo"
+
+[data]
+instrument = "BTCUSDT-PERP.BINANCE"
+bar = "1m"
+execution_bar = "1m"
+start = "2024-12-05T06:00:00Z"
+end = "2024-12-06T00:00:00Z"
+
+[account]
+capital = 1000.0
+leverage = 15.0
+margin_mode = "isolated"
+
+[strategy]
+path = "cayiforge.strategies.grid_neutral:GridNeutral"
+# Rango fijo (no el de los 30 días previos) para que la caída de la tarde llene todas las compras:
+# 8 niveles cada 1 000, de 96 300 a 103 300. stop_k = 2: el stop quedaría en 94 300, por debajo
+# del cierre más bajo antes del crash (96 233).
+params = { lower = 96300.0, upper = 103300.0, levels = 8, stop_k = 2.0 }

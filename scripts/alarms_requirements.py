@@ -1,0 +1,178 @@
+"""Limpia la salida de `uv export` para el venv de las alarmas en el servidor (deploy-alarms.sh).
+
+    python -I scripts/alarms_requirements.py <export.txt> <carpeta> --cayiforge <versión>
+
+`uv export --frozen --no-default-groups --no-emit-project --format requirements-txt` da todo
+`uv.lock` para cualquier plataforma, con marcadores (`; sys_platform == 'win32'`) y comentarios.
+De ahí salen dos archivos en `<carpeta>`, los dos con la misma lista, la que toca en el servidor
+(Debian 13: CPython 3.13 en Linux x86_64):
+
+- `requirements.txt`: una línea por paquete, `nombre==versión` con sus `--hash`, sin marcadores,
+  para `pip install --require-hashes --only-binary :all: --no-deps`.
+- `manifest.txt`: `nombre==versión` de cada uno más `cayiforge`, lo que exige
+  `cayiforge.alarms live --manifest` (docs/alarmas.md, "En vivo"): ni más ni menos que lo instalado.
+
+Se hace en el PC y nunca en el servidor a partir de lo instalado: el manifiesto dice lo que tiene
+que haber, no lo que hay. Se niega con cualquier línea que no sea `nombre==versión` con hashes, y
+si alguno de esos paquetes trae algo que Python ejecuta al arrancar (un `*.pth`, `sitecustomize`
+o `usercustomize`): mirado en el entorno de uv del PC, que tiene las mismas versiones, antes del
+toque de la llave. En el servidor, `install.sh` lo vuelve a mirar en el venv (docs/servidor.md,
+"Python y el binario").
+"""
+
+import argparse
+import importlib.metadata
+import re
+import sys
+from collections.abc import Iterable
+from pathlib import Path
+
+from packaging.markers import Marker
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import canonicalize_name
+
+# El Python del servidor (docs/servidor.md, "La máquina"); install.sh exige ese 3.13.
+TARGET = {
+    "implementation_name": "cpython",
+    "implementation_version": "3.13.5",
+    "os_name": "posix",
+    "platform_machine": "x86_64",
+    "platform_python_implementation": "CPython",
+    "platform_release": "",
+    "platform_system": "Linux",
+    "platform_version": "",
+    "python_full_version": "3.13.5",
+    "python_version": "3.13",
+    "sys_platform": "linux",
+}
+HASH = re.compile(r"--hash=sha256:[0-9a-f]{64}")
+PINNED = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*==[A-Za-z0-9.+!_-]+")
+
+
+def entries(text: str) -> list[tuple[str, list[str]]]:
+    """Devuelve cada paquete de una salida de `uv export`: su requisito y sus hashes.
+
+    Une las líneas que acaban en barra invertida y quita los comentarios (`# via …`).
+
+    :raises ValueError: si una línea no es un requisito con hashes.
+    """
+    logical: list[str] = []
+    current = ""
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].rstrip() if raw.lstrip().startswith("#") else raw.rstrip()
+        if not line.strip():
+            if current:
+                logical.append(current)
+                current = ""
+            continue
+        if line.startswith((" ", "\t")):
+            current += " " + line.strip().removesuffix("\\").strip()
+        else:
+            if current:
+                logical.append(current)
+            current = line.removesuffix("\\").strip()
+    if current:
+        logical.append(current)
+    found = []
+    for line in logical:
+        requirement, _, rest = line.partition(" --hash=")
+        hashes = HASH.findall("--hash=" + rest) if rest else []
+        if not hashes or len(hashes) != rest.count("--hash=") + 1:
+            raise ValueError(f"not a requirement with sha256 hashes: {line[:200]}")
+        found.append((requirement.strip(), hashes))
+    return found
+
+
+def clean(text: str, cayiforge: str) -> tuple[str, str]:
+    """Hace `requirements.txt` y `manifest.txt` para el servidor desde una salida de `uv export`.
+
+    :param cayiforge: la versión de la rueda de cayiforge, que va al manifiesto.
+    :returns: el texto de los dos archivos.
+    :raises ValueError: si una línea no es `nombre==versión` con hashes, o un nombre se repite.
+    """
+    requirements: list[str] = []
+    manifest: dict[str, str] = {}
+    for line, hashes in entries(text):
+        try:
+            req = Requirement(line)
+        except InvalidRequirement as exc:
+            raise ValueError(f"not a requirement: {line[:200]}") from exc
+        if req.marker is not None and not Marker(str(req.marker)).evaluate(TARGET):
+            continue
+        pinned = line.split(";", 1)[0].strip()
+        if not PINNED.fullmatch(pinned) or req.url or req.extras:
+            raise ValueError(f"not a plain name==version: {line[:200]}")
+        name = canonicalize_name(req.name)
+        if name in manifest or name == "cayiforge":
+            raise ValueError(f"{req.name} twice")
+        manifest[name] = pinned
+        requirements.append(" \\\n    ".join([pinned, *hashes]))
+    if not requirements:
+        raise ValueError("no requirement at all")
+    lines = [*sorted(manifest.values(), key=str.lower), f"cayiforge=={cayiforge}"]
+    head = "# Generated by scripts/alarms_requirements.py for CPython 3.13 on Linux x86_64\n"
+    return head + "\n".join(requirements) + "\n", head + "\n".join(lines) + "\n"
+
+
+def names(manifest: str) -> list[str]:
+    """Devuelve los nombres de un `manifest.txt`, sin `cayiforge` (la rueda del commit)."""
+    found = [line.split("==", 1)[0] for line in manifest.splitlines() if "==" in line]
+    return [n for n in found if canonicalize_name(n) != "cayiforge"]
+
+
+def startup_hooks(wanted: Iterable[str], path: list[str] | None = None) -> list[str]:
+    """Devuelve lo que Python ejecutaría al arrancar de esas distribuciones instaladas.
+
+    Un `*.pth` (sus líneas `import` corren al arrancar el intérprete, también con `-I`), o un
+    módulo o paquete `sitecustomize` o `usercustomize`. Cada uno, "nombre: archivo".
+
+    :param path: dónde buscar las distribuciones (por defecto, `sys.path`).
+    :raises ValueError: si alguna no está instalada, o no dice sus archivos: no se puede mirar.
+    """
+    want = {canonicalize_name(n) for n in wanted}
+    found: dict[str, importlib.metadata.Distribution] = {}
+    for dist in importlib.metadata.distributions(path=sys.path if path is None else path):
+        name = canonicalize_name(dist.metadata["Name"] or "")
+        if name in want:
+            found.setdefault(name, dist)
+    if missing := sorted(want - found.keys()):
+        raise ValueError(f"not installed here, cannot look inside: {', '.join(missing)}")
+    hooks = []
+    for name, dist in sorted(found.items()):
+        if dist.files is None:
+            raise ValueError(f"{name} does not list its files (no RECORD): cannot look inside")
+        hooks += [
+            f"{name}: {f}"
+            for f in dist.files
+            if f.name.endswith(".pth") or f.parts[0].startswith(("sitecustomize", "usercustomize"))
+        ]
+    return hooks
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Lee la salida de `uv export` y escribe los dos archivos en la carpeta."""
+    parser = argparse.ArgumentParser(description="the venv of the live alarms, from uv export")
+    parser.add_argument("export", type=Path)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--cayiforge", required=True, help="the version of the cayiforge wheel")
+    args = parser.parse_args(argv)
+    try:
+        requirements, manifest = clean(args.export.read_text(), args.cayiforge)
+        hooks = startup_hooks(names(manifest))
+    except (OSError, ValueError) as exc:
+        print(f"alarms_requirements: {exc}", file=sys.stderr)
+        return 1
+    if hooks:
+        print(
+            "alarms_requirements: these run code whenever Python starts, also as root while "
+            "installing; the server refuses them:\n  " + "\n  ".join(hooks),
+            file=sys.stderr,
+        )
+        return 1
+    (args.folder / "requirements.txt").write_text(requirements)
+    (args.folder / "manifest.txt").write_text(manifest)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

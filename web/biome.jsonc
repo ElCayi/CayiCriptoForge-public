@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  // smoke.mjs pasa del MiB de fábrica: por encima, Biome se lo salta con solo un aviso.
+  "files": { "maxSize": 2097152 },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
+  "javascript": {
+    "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" }
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        // Los `!` del código van donde el tipo no sabe lo que el código ya comprobó: comprobarlo
+        // otra vez solo añade ramas que no pueden ejecutarse.
+        "noNonNullAssertion": "off"
+      }
+    }
+  },
+  "assist": { "actions": { "source": { "organizeImports": "on" } } }
+}
